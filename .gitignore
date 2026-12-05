@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# runtime data (regenerable: python -m evalharness run ...)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+sandbox_tmp/
+reports/tmp/
+*.log
+.acl-recovery/
+tests/_tmp/
+
+# cassettes are intentionally committed: they pin the model side of every run
+!cassettes/.gitkeep

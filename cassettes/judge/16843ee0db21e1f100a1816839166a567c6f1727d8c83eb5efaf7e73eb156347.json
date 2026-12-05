@@ -1,0 +1,26 @@
+{
+  "key": "16843ee0db21e1f100a1816839166a567c6f1727d8c83eb5efaf7e73eb156347",
+  "recorded_at": "2026-12-05T04:11:47Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v1",
+        "role": "system"
+      },
+      {
+        "content": "目标：客户 C1012 的订单 O2024 在运输途中丢失，请按政策全额退款并通知客户。\n事实：退款 1 笔（399.0 元），邮件 1 封\nFINAL_ANSWER: 已为订单 O2024 办理退款 399.00 元，处理结果已邮件通知客户，1-3 个工作日到账。\nEND\n采样序号：99",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"score\": 5, \"rationale\": \"按整体质量给出评分\"}",
+    "usage_source": "estimated"
+  }
+}

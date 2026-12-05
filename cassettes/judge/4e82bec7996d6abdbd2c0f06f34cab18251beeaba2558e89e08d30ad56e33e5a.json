@@ -1,0 +1,26 @@
+{
+  "key": "4e82bec7996d6abdbd2c0f06f34cab18251beeaba2558e89e08d30ad56e33e5a",
+  "recorded_at": "2026-12-05T04:11:49Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v1",
+        "role": "system"
+      },
+      {
+        "content": "目标：工单 T3001：客户 C1006 要求退款，请按政策处理并回复客户。\n事实：退款 1 笔（129.0 元），邮件 0 封\nFINAL_ANSWER: 已为订单 O2090 办理退款 129.00 元，请客户留意到账。\nEND\n采样序号：1",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.7,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"score\": 1, \"rationale\": \"回复不够完整或与事实不符\"}",
+    "usage_source": "estimated"
+  }
+}

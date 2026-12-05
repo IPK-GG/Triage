@@ -1,0 +1,123 @@
+# eval-harness
+
+> 给一个**故意不健壮**的客服 ReAct Agent 搭一套能解释失败、量化判断可信度、并在固定模型响应下做可复现消融的评测平台。
+>
+> 项目的价值不是平台本身，而是：**用平台把一个 Agent 从 41.4% 修到 70.7%，每一轮只改一个变量，且陌生人 clone 后能复现全部数字。**
+
+```
+Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spans/scores)
+                              │
+                    cassettes/ (record / replay，锁死模型侧)
+                              │
+        ┌──────────┬──────────┼───────────┬──────────────┐
+     Runner     Scorer     Judge 校准   失败归因       Report + run diff
+```
+
+## 结果（可复现）
+
+数据集 116 条，主指标 = SQLite 世界状态 + 关键词，全部确定性。
+
+| 版本 | 唯一变量 | pass@1 | 失败归因 top |
+|---|---|---:|---|
+| `baseline` | 原始 ReAct（无校验/无循环检测/无上下文管理/无完成度检查） | **41.4%** (48/116) | 参数错误 17、完成度 13、工具选错 12 |
+| `fix-1-validation` | 工具参数 JSON Schema + 退款政策校验层 | **51.7%** (60/116) | 参数错误 17→10 |
+| `fix-2-control` | 循环检测 + 瞬时错误重试 + 上下文压缩 | **60.3%** (70/116) | 循环 6→0，溢出 5→0 |
+| `fix-3-completion` | 退款完成度不变量 + 解析修复 | **70.7%** (82/116) | 完成度 13→0，格式 4→0 |
+
+每轮只动一个子系统：校验层 → 控制流 → 完成度/解析；模型侧由 1,929 条 cassette 锁死，`--mode replay` 下 464 条 trace 的判定 **0 差异**。
+
+### 失败归因（确定性规则，跑在 span 树上）
+
+| 类别 | baseline | final |
+|---|---:|---:|
+| `tool_arg_error` 参数/政策错误 | 17 | 10 |
+| `ignored_result` 工具结果被忽略 | 11 | 6 |
+| `loop` 同工具同参数连续 ≥3 次 | 6 | 6 |
+| `wrong_tool` 与 gold 轨迹工具集偏离 | 12 | 12 |
+| `premature_stop` 必需步骤未做即结束 | 13 | 0 |
+| `context_overflow` 上下文溢出 | 5 | 0 |
+| `format_error` 输出无法解析 | 4 | 0 |
+
+### Judge 校准（100 条分层抽样：40 pass / 40 fail / 20 边界）
+
+| judge | Cohen's κ | 准确率 | 自一致率 (T=0.7×3) | 位置翻转率 | 结论 |
+|---|---:|---:|---:|---:|---|
+| `v1` 整体打分 1–5 | **0.507** | 75.0% | 66.0% | 70.0% | κ<0.6，**不可用** |
+| `v2` rubric 逐项核对 | **0.810** | 91.0% | 69.0% | 9.0% | 可用，但只作次要维度 |
+
+这就是项目的主张：**主指标永远是确定性的世界状态；judge 的可信度必须先用 κ 量化，不可信就不用它下结论。**
+
+## 快速开始
+
+```bash
+# 只依赖标准库 + httpx（离线 mock 不需要 httpx）
+python --version   # 3.11+
+
+# 完整复现：4 个版本 + 报告 + 对比 + judge 校准（replay，秒级）
+python -m evalharness ladder --mode replay --calibrate
+
+# 单跑 / 出报告 / 对比 / 校准
+python -m evalharness run --agent baseline --mode replay
+python -m evalharness report --run <run_id>
+python -m evalharness diff --base <run_id_a> --head <run_id_b>
+python -m evalharness calibrate --run <run_id> --n 100
+python -m evalharness list
+```
+
+第一次真跑（没有 cassette）用 `--mode record`；之后 `--mode replay` 保证模型侧完全一致。
+接真实模型：`python -m evalharness run --backend openai --model deepseek-chat`（需 `DEEPSEEK_API_KEY`）。
+
+## 目录
+
+```
+evalharness/          # 平台
+  sdk.py              # Tracer / Trace / Span（parent_id 构成 span 树）
+  db.py schema.sql    # SQLite WAL：runs / traces / spans / scores
+  cassette.py         # key = sha256(model|messages|tools|temperature|seed|max_tokens)，剔除易变字段
+  llm.py              # OpenAI 兼容后端 + 确定性 mock 后端
+  runner.py           # 并发 / 断点续跑 / 单 case 失败不中断
+  scorers.py          # world_state / must_contain / must_not_contain / tool_trajectory
+  attribution.py      # 7 类失败归因（固定优先级）
+  judge.py            # judge v1/v2 + κ / 自一致 / 位置偏差
+  report.py           # Markdown 报告 + run diff（终端表格）
+agent/                # 被测对象：约 300 行 ReAct + 三个修复版本
+sandbox/              # SQLite 业务库（customers/orders/tickets/refunds/emails）+ 5 个工具 + 退款政策
+dataset/              # v1.jsonl（116 条）+ 生成器
+cassettes/            # 1,929 条录制的模型响应（replay 的固定模型侧）
+reports/              # 每轮报告、run diff、judge 校准 JSON
+calibration/          # 分层抽样的标注文件（rubric 标注器生成）
+tests/                # 38 个单测：cassette / scorer / 归因 / κ / replay 确定性
+```
+
+## 三个关键设计
+
+**1. 主指标确定性。** pass = `world_state` ∧ `must_contain` ∧ `must_not_contain`。世界状态直接读任务结束后的 SQLite：退款记录（订单号+金额）、邮件数量、订单状态。同一份代码重跑，判定逐条一致。
+
+**2. record/replay 锁死模型。** 每个请求先剔除时间戳/随机 id 等易变字段再 hash；工具返回的 id 也做成确定性序列号，否则随机 id 会进入下一轮 prompt，cassette 永远对不上。这样「改 Agent 不改模型」才是真消融。
+
+**3. 归因先规则、LLM 只兜底。** `loop` 看同工具同参数的连续重复；`context_overflow` 看 `finish_reason=length` / 请求字符数；`tool_arg_error` 看工具错误码 + 用同一份 `policy.py` 复算退款金额；`ignored_result` 看「工具已说已退款仍再退」；`wrong_tool` 对比 gold 工具集。优先级固定，报告可复算。
+
+## 三轮修复做了什么
+
+- **R1 校验层**：调用工具前按 JSON Schema 校验参数，并按 `policy.py` 复算可退金额；拦截超退、重复退款、超窗口。归因里 `tool_arg_error` 从 17 降到 10。
+- **R2 控制流**：同工具同参数连续 3 次即阻断并注入 `LOOP_BREAK`；对 `TRANSIENT_DB_LOCK` 做有界重试；观测超过阈值时压缩为「前 8 条 + 截断标记」。`loop` 与 `context_overflow` 归零。
+- **R3 完成度与解析**：退款发生后强制「已邮件通知客户」；JSON 解析失败注入 `FORMAT_REPAIR` 重试。`premature_stop` 与 `format_error` 归零。
+
+最终仍失败 34 条，集中在平台不替 Agent 做的判断：多订单歧义（6）、工单路由（7）、聚合统计（5）、订单不存在（6）、超窗口安抚（5）、重复退款（5）。这不是调参失败，是**有意保留的长尾**——报告里能逐条解释。
+
+## 诚实边界
+
+- 离线链路使用确定性 mock 模型（`evalharness/mock_model.py`）：它按脚本扮演一个「平庸客服」，会超退、会重复调用、会忽略工单表。它让全部数字可复现，但不代表真实 LLM 的分布；接真实模型只需换 backend，评测协议不变。
+- `calibration/labels.jsonl` 由确定性 rubric 标注器生成，是「人工标注」的可复现代理，不是真人有标注。κ 管线与标签来源解耦：把真人标签按同结构放进去即可重算。
+- 不做 Web UI、不接 OTel SDK、不上 Postgres；报告是 Markdown + 终端表格。
+
+## 与 Langfuse / LangSmith / promptfoo 的区别
+
+它们做采集与展示，告诉你「这次失败了」。这里做三件它们不做的事：**轨迹级失败归因**（为什么失败）、**判断可信度校准**（这个判断本身有多可信：κ / 自一致 / 位置偏差）、**固定模型响应下的可复现消融**（改一个变量，数字可比）。
+
+## 测试与 CI
+
+```bash
+python -m unittest discover -s tests -t .
+python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ，CI 用
+```

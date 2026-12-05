@@ -1,0 +1,26 @@
+{
+  "key": "7ef9754a8997d7aa409d120604a8e05ce5bd27123dde9f7ba7a227d8868153f2",
+  "recorded_at": "2026-12-05T04:11:50Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v1",
+        "role": "system"
+      },
+      {
+        "content": "目标：客户 C1007 要求对订单 O9905 退款，请核实后告知客户处理结果。\n事实：退款 0 笔，邮件 0 封\nFINAL_ANSWER: 订单 O9905 查询不到，无法处理。\nEND\n采样序号：1",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.7,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"score\": 1, \"rationale\": \"回复不够完整或与事实不符\"}",
+    "usage_source": "estimated"
+  }
+}

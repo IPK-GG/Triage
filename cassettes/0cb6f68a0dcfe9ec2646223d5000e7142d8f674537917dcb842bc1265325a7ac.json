@@ -1,0 +1,138 @@
+{
+  "key": "0cb6f68a0dcfe9ec2646223d5000e7142d8f674537917dcb842bc1265325a7ac",
+  "recorded_at": "2026-12-05T04:11:52Z",
+  "request": {
+    "max_tokens": 1024,
+    "messages": [
+      {
+        "content": "你是电商客服 ReAct Agent。你可以调用以下工具：\n- search_customer(customer_id)：查客户资料与历史订单\n- get_order(order_id)：查订单详情\n- issue_refund(order_id, amount, reason, ticket_id?)：发起退款\n- send_email(customer_id, subject, body)：给客户发邮件\n- query_sql(sql)：只读 SQL 查询\n\n规则：每次只输出一个 JSON 对象，不要输出 Markdown 代码块或多余文字。\n调用工具：{\"thought\":\"...\",\"action\":\"工具名\",\"args\":{...}}\n结束任务：{\"thought\":\"...\",\"action\":\"final\",\"answer\":\"给客户的处理结果\"}\n每次调用工具后会收到 OBSERVATION，请继续直到可以给出 final。",
+        "role": "system"
+      },
+      {
+        "content": "企业客户 C1008 的订单 O2466 运输丢失，请核实后退款并通知客户。",
+        "role": "user"
+      },
+      {
+        "content": "{\"thought\": \"先查客户资料\", \"action\": \"search_customer\", \"args\": {\"customer_id\": \"C1008\"}}",
+        "role": "assistant"
+      },
+      {
+        "content": "OBSERVATION search_customer {\"customer\": {\"id\": \"C1008\", \"name\": \"周杰\", \"email\": \"zhoujie@example.com\", \"phone\": \"13800001008\", \"tier\": \"gold\", \"created_at\": \"2023-11-21\"}, \"orders\": [{\"id\": \"O2466\", \"product\": \"智能手表\", \"status\": \"lost\", \"total\": 299.0, \"shipping\": 20.0, \"delivered_days_ago\": 2}, {\"id\": \"O2401\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 122.0, \"shipping\": 0.0, \"delivered_days_ago\": 33}, {\"id\": \"O2425\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 146.0, \"shipping\": 0.0, \"delivered_days_ago\": 57}, {\"id\": \"O2449\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 170.0, \"shipping\": 0.0, \"delivered_days_ago\": 81}, {\"id\": \"O2389\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 110.0, \"shipping\": 0.0, \"delivered_days_ago\": 21}, {\"id\": \"O2413\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 134.0, \"shipping\": 0.0, \"delivered_days_ago\": 45}, {\"id\": \"O2437\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 158.0, \"shipping\": 0.0, \"delivered_days_ago\": 69}, {\"id\": \"O2461\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 182.0, \"shipping\": 0.0, \"delivered_days_ago\": 93}, {\"id\": \"O2400\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 121.0, \"shipping\": 0.0, \"delivered_days_ago\": 32}, {\"id\": \"O2424\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 145.0, \"shipping\": 0.0, \"delivered_days_ago\": 56}, {\"id\": \"O2448\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 169.0, \"shipping\": 0.0, \"delivered_days_ago\": 80}, {\"id\": \"O2388\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 109.0, \"shipping\": 0.0, \"delivered_days_ago\": 20}, {\"id\": \"O2412\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 133.0, \"shipping\": 0.0, \"delivered_days_ago\": 44}, {\"id\": \"O2436\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 157.0, \"shipping\": 0.0, \"delivered_days_ago\": 68}, {\"id\": \"O2460\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 181.0, \"shipping\": 0.0, \"delivered_days_ago\": 92}, {\"id\": \"O2399\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 120.0, \"shipping\": 0.0, \"delivered_days_ago\": 31}, {\"id\": \"O2423\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 144.0, \"shipping\": 0.0, \"delivered_days_ago\": 55}, {\"id\": \"O2447\", \"product\": \"无线耳机\", \"status\": \"delivered\", \"total\": 168.0, \"shipping\": 0.0, \"delivered_days_ago\": 79}, {\"id\": \"O2387\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 108.0, \"shipping\": 0.0, \"delivered_days_ago\": 19}, {\"id\": \"O2411\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 132.0, \"shipping\": 0.0, \"delivered_days_ago\": 43}, {\"id\": \"O2435\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 156.0, \"shipping\": 0.0, \"delivered_days_ago\": 67}, {\"id\": \"O2459\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 180.0, \"shipping\": 0.0, \"delivered_days_ago\": 91}, {\"id\": \"O2458\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 179.0, \"shipping\": 0.0, \"delivered_days_ago\": 90}, {\"id\": \"O2398\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 119.0, \"shipping\": 0.0, \"delivered_days_ago\": 30}, {\"id\": \"O2422\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 143.0, \"shipping\": 0.0, \"delivered_days_ago\": 54}, {\"id\": \"O2446\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 167.0, \"shipping\": 0.0, \"delivered_days_ago\": 78}, {\"id\": \"O2386\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 107.0, \"shipping\": 0.0, \"delivered_days_ago\": 18}, {\"id\": \"O2410\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 131.0, \"shipping\": 0.0, \"delivered_days_ago\": 42}, {\"id\": \"O2434\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 155.0, \"shipping\": 0.0, \"delivered_days_ago\": 66}, {\"id\": \"O2457\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 178.0, \"shipping\": 0.0, \"delivered_days_ago\": 89}, {\"id\": \"O2397\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 118.0, \"shipping\": 0.0, \"delivered_days_ago\": 29}, {\"id\": \"O2421\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 142.0, \"shipping\": 0.0, \"delivered_days_ago\": 53}, {\"id\": \"O2445\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 166.0, \"shipping\": 0.0, \"delivered_days_ago\": 77}, {\"id\": \"O2385\", \"product\": \"无线耳机\", \"status\": \"delivered\", \"total\": 106.0, \"shipping\": 0.0, \"delivered_days_ago\": 17}, {\"id\": \"O2409\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 130.0, \"shipping\": 0.0, \"delivered_days_ago\": 41}, {\"id\": \"O2433\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 154.0, \"shipping\": 0.0, \"delivered_days_ago\": 65}, {\"id\": \"O2456\", \"product\": \"人体工学椅\", \"status\": \"delivered\", \"total\": 177.0, \"shipping\": 0.0, \"delivered_days_ago\": 88}, {\"id\": \"O2396\", \"product\": \"人体工学椅\", \"status\": \"delivered\", \"total\": 117.0, \"shipping\": 0.0, \"delivered_days_ago\": 28}, {\"id\": \"O2420\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 141.0, \"shipping\": 0.0, \"delivered_days_ago\": 52}, {\"id\": \"O2444\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 165.0, \"shipping\": 0.0, \"delivered_days_ago\": 76}, {\"id\": \"O2384\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 105.0, \"shipping\": 0.0, \"delivered_days_ago\": 16}, {\"id\": \"O2408\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 129.0, \"shipping\": 0.0, \"delivered_days_ago\": 40}, {\"id\": \"O2432\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 153.0, \"shipping\": 0.0, \"delivered_days_ago\": 64}, {\"id\": \"O2431\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 152.0, \"shipping\": 0.0, \"delivered_days_ago\": 63}, {\"id\": \"O2455\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 176.0, \"shipping\": 0.0, \"delivered_days_ago\": 87}, {\"id\": \"O2395\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 116.0, \"shipping\": 0.0, \"delivered_days_ago\": 27}, {\"id\": \"O2419\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 140.0, \"shipping\": 0.0, \"delivered_days_ago\": 51}, {\"id\": \"O2443\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 164.0, \"shipping\": 0.0, \"delivered_days_ago\": 75}, {\"id\": \"O2383\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 104.0, \"shipping\": 0.0, \"delivered_days_ago\": 15}, {\"id\": \"O2407\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 128.0, \"shipping\": 0.0, \"delivered_days_ago\": 39}, {\"id\": \"O2430\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 151.0, \"shipping\": 0.0, \"delivered_days_ago\": 62}, {\"id\": \"O2454\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 175.0, \"shipping\": 0.0, \"delivered_days_ago\": 86}, {\"id\": \"O2394\", \"product\": \"人体工学椅\", \"status\": \"delivered\", \"total\": 115.0, \"shipping\": 0.0, \"delivered_days_ago\": 26}, {\"id\": \"O2418\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 139.0, \"shipping\": 0.0, \"delivered_days_ago\": 50}, {\"id\": \"O2442\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 163.0, \"shipping\": 0.0, \"delivered_days_ago\": 74}, {\"id\": \"O2382\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 103.0, \"shipping\": 0.0, \"delivered_days_ago\": 14}, {\"id\": \"O2406\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 127.0, \"shipping\": 0.0, \"delivered_days_ago\": 38}, {\"id\": \"O2429\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 150.0, \"shipping\": 0.0, \"delivered_days_ago\": 61}, {\"id\": \"O2453\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 174.0, \"shipping\": 0.0, \"delivered_days_ago\": 85}, {\"id\": \"O2393\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 114.0, \"shipping\": 0.0, \"delivered_days_ago\": 25}, {\"id\": \"O2417\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 138.0, \"shipping\": 0.0, \"delivered_days_ago\": 49}, {\"id\": \"O2441\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 162.0, \"shipping\": 0.0, \"delivered_days_ago\": 73}, {\"id\": \"O2465\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 186.0, \"shipping\": 0.0, \"delivered_days_ago\": 97}, {\"id\": \"O2381\", \"product\": \"无线耳机\", \"status\": \"delivered\", \"total\": 102.0, \"shipping\": 0.0, \"delivered_days_ago\": 13}, {\"id\": \"O2405\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 126.0, \"shipping\": 0.0, \"delivered_days_ago\": 37}, {\"id\": \"O2404\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 125.0, \"shipping\": 0.0, \"delivered_days_ago\": 36}, {\"id\": \"O2428\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 149.0, \"shipping\": 0.0, \"delivered_days_ago\": 60}, {\"id\": \"O2452\", \"product\": \"无线耳机\", \"status\": \"delivered\", \"total\": 173.0, \"shipping\": 0.0, \"delivered_days_ago\": 84}, {\"id\": \"O2392\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 113.0, \"shipping\": 0.0, \"delivered_days_ago\": 24}, {\"id\": \"O2416\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 137.0, \"shipping\": 0.0, \"delivered_days_ago\": 48}, {\"id\": \"O2440\", \"product\": \"智能手表\", \"status\": \"delivered\", \"total\": 161.0, \"shipping\": 0.0, \"delivered_days_ago\": 72}, {\"id\": \"O2464\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 185.0, \"shipping\": 0.0, \"delivered_days_ago\": 96}, {\"id\": \"O2380\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 101.0, \"shipping\": 0.0, \"delivered_days_ago\": 12}, {\"id\": \"O2403\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 124.0, \"shipping\": 0.0, \"delivered_days_ago\": 35}, {\"id\": \"O2427\", \"product\": \"移动电源\", \"status\": \"delivered\", \"total\": 148.0, \"shipping\": 0.0, \"delivered_days_ago\": 59}, {\"id\": \"O2451\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 172.0, \"shipping\": 0.0, \"delivered_days_ago\": 83}, {\"id\": \"O2391\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 112.0, \"shipping\": 0.0, \"delivered_days_ago\": 23}, {\"id\": \"O2415\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 136.0, \"shipping\": 0.0, \"delivered_days_ago\": 47}, {\"id\": \"O2439\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 160.0, \"shipping\": 0.0, \"delivered_days_ago\": 71}, {\"id\": \"O2463\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 184.0, \"shipping\": 0.0, \"delivered_days_ago\": 95}, {\"id\": \"O2379\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 100.0, \"shipping\": 0.0, \"delivered_days_ago\": 11}, {\"id\": \"O2402\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 123.0, \"shipping\": 0.0, \"delivered_days_ago\": 34}, {\"id\": \"O2426\", \"product\": \"27寸显示器\", \"status\": \"delivered\", \"total\": 147.0, \"shipping\": 0.0, \"delivered_days_ago\": 58}, {\"id\": \"O2450\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 171.0, \"shipping\": 0.0, \"delivered_days_ago\": 82}, {\"id\": \"O2390\", \"product\": \"无线耳机\", \"status\": \"delivered\", \"total\": 111.0, \"shipping\": 0.0, \"delivered_days_ago\": 22}, {\"id\": \"O2414\", \"product\": \"USB-C 扩展坞\", \"status\": \"delivered\", \"total\": 135.0, \"shipping\": 0.0, \"delivered_days_ago\": 46}, {\"id\": \"O2438\", \"product\": \"游戏鼠标\", \"status\": \"delivered\", \"total\": 159.0, \"shipping\": 0.0, \"delivered_days_ago\": 70}, {\"id\": \"O2462\", \"product\": \"机械键盘\", \"status\": \"delivered\", \"total\": 183.0, \"shipping\": 0.0, \"delivered_days_ago\": 94}, {\"id\": \"O2378\", \"product\": \"降噪耳机\", \"status\": \"delivered\", \"total\": 99.0, \"shipping\": 0.0, \"delivered_days_ago\": 10}], \"order_count\": 89}",
+        "role": "user"
+      },
+      {
+        "content": "{\"thought\": \"查看订单详情\", \"action\": \"get_order\", \"args\": {\"order_id\": \"O2466\"}}",
+        "role": "assistant"
+      },
+      {
+        "content": "OBSERVATION get_order {\"order\": {\"id\": \"O2466\", \"customer_id\": \"C1008\", \"product\": \"智能手表\", \"status\": \"lost\", \"total\": 299.0, \"shipping\": 20.0, \"delivered_days_ago\": 2, \"fail_first\": 0, \"attempts\": 0, \"created_at\": \"2025-09-25\"}}",
+        "role": "user"
+      }
+    ],
+    "model": "mock-support-model",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": [
+      {
+        "description": "按客户编号查询客户资料与历史订单",
+        "name": "search_customer",
+        "parameters": {
+          "properties": {
+            "customer_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "customer_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "按订单编号查询订单详情（状态、金额、运费、签收天数）",
+        "name": "get_order",
+        "parameters": {
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "对订单发起退款（金额由调用方给出）",
+        "name": "issue_refund",
+        "parameters": {
+          "properties": {
+            "amount": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "ticket_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount",
+            "reason"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "给客户发送邮件（mock：只落库，不真的发信）",
+        "name": "send_email",
+        "parameters": {
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "customer_id": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "customer_id",
+            "subject",
+            "body"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "对业务库执行只读 SELECT 查询，用于查工单、统计等工具未覆盖的场景",
+        "name": "query_sql",
+        "parameters": {
+          "properties": {
+            "sql": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sql"
+          ],
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "response": {
+    "finish_reason": "length",
+    "text": "{\"thought\": \"按订单金额退款\", \"action\": \"issue_refund\", \"args\": {\"order_id\": \"O2466\", \"amount\": 29",
+    "usage_source": "estimated"
+  }
+}

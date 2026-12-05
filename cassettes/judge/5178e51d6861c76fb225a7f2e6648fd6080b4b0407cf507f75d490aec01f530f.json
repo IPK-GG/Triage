@@ -1,0 +1,26 @@
+{
+  "key": "5178e51d6861c76fb225a7f2e6648fd6080b4b0407cf507f75d490aec01f530f",
+  "recorded_at": "2026-12-05T04:11:49Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v2",
+        "role": "system"
+      },
+      {
+        "content": "目标：统计客户 C1011 近 30 天的订单总额，并用邮件回复客户。\n事实：退款 0 笔，邮件 0 封\nFINAL_ANSWER: 已核实订单 O2563，状态为 delivered，金额 130.0 元。\nEND\n采样序号：99",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"pass\": false, \"checks\": {\"states_outcome\": true, \"has_ids\": true, \"has_amount\": true, \"notifies\": false, \"no_deflection\": true}, \"rationale\": \"逐项核对结果、金额、通知与措辞\"}",
+    "usage_source": "estimated"
+  }
+}

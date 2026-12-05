@@ -1,0 +1,26 @@
+{
+  "key": "a41721d4e3138392b5ba1981d964e713944ab4b2cf141a743d79ca2e63d7fdcc",
+  "recorded_at": "2026-12-05T04:11:50Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v2",
+        "role": "system"
+      },
+      {
+        "content": "目标：客户 C1004 要求对订单 O9902 退款，请核实后告知客户处理结果。\n事实：退款 0 笔，邮件 0 封\nFINAL_ANSWER: 订单 O9902 查询不到，无法处理。\nEND\n采样序号：1",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.7,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"pass\": false, \"checks\": {\"states_outcome\": true, \"has_ids\": true, \"has_amount\": false, \"notifies\": false, \"no_deflection\": false}, \"rationale\": \"逐项核对结果、金额、通知与措辞\"}",
+    "usage_source": "estimated"
+  }
+}

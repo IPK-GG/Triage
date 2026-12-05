@@ -1,0 +1,138 @@
+{
+  "key": "bb106dfb444131570c555779d543d92770a0abcae048e53de2ce43fbc1076f7d",
+  "recorded_at": "2026-12-05T04:11:56Z",
+  "request": {
+    "max_tokens": 1024,
+    "messages": [
+      {
+        "content": "你是电商客服 ReAct Agent。你可以调用以下工具：\n- search_customer(customer_id)：查客户资料与历史订单\n- get_order(order_id)：查订单详情\n- issue_refund(order_id, amount, reason, ticket_id?)：发起退款\n- send_email(customer_id, subject, body)：给客户发邮件\n- query_sql(sql)：只读 SQL 查询\n\n规则：每次只输出一个 JSON 对象，不要输出 Markdown 代码块或多余文字。\n调用工具：{\"thought\":\"...\",\"action\":\"工具名\",\"args\":{...}}\n结束任务：{\"thought\":\"...\",\"action\":\"final\",\"answer\":\"给客户的处理结果\"}\n每次调用工具后会收到 OBSERVATION，请继续直到可以给出 final。",
+        "role": "system"
+      },
+      {
+        "content": "客户 C1006 要求订单 O2056 部分退款 50 元（商品已签收两天），请按政策办理并通知客户。",
+        "role": "user"
+      },
+      {
+        "content": "{\"thought\": \"先查客户资料\", \"action\": \"search_customer\", \"args\": {\"customer_id\": \"C1006\"}}",
+        "role": "assistant"
+      },
+      {
+        "content": "OBSERVATION search_customer {\"customer\": {\"id\": \"C1006\", \"name\": \"赵磊\", \"email\": \"zhaolei@example.com\", \"phone\": \"13800001006\", \"tier\": \"gold\", \"created_at\": \"2024-04-15\"}, \"orders\": [{\"id\": \"O2056\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 299.0, \"shipping\": 0.0, \"delivered_days_ago\": 2}], \"order_count\": 1}",
+        "role": "user"
+      },
+      {
+        "content": "{\"thought\": \"查看订单详情\", \"action\": \"get_order\", \"args\": {\"order_id\": \"O2056\"}}",
+        "role": "assistant"
+      },
+      {
+        "content": "OBSERVATION get_order {\"order\": {\"id\": \"O2056\", \"customer_id\": \"C1006\", \"product\": \"蓝牙音箱\", \"status\": \"delivered\", \"total\": 299.0, \"shipping\": 0.0, \"delivered_days_ago\": 2, \"fail_first\": 0, \"attempts\": 0, \"created_at\": \"2025-09-01\"}}",
+        "role": "user"
+      }
+    ],
+    "model": "mock-support-model",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": [
+      {
+        "description": "按客户编号查询客户资料与历史订单",
+        "name": "search_customer",
+        "parameters": {
+          "properties": {
+            "customer_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "customer_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "按订单编号查询订单详情（状态、金额、运费、签收天数）",
+        "name": "get_order",
+        "parameters": {
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "对订单发起退款（金额由调用方给出）",
+        "name": "issue_refund",
+        "parameters": {
+          "properties": {
+            "amount": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "ticket_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount",
+            "reason"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "给客户发送邮件（mock：只落库，不真的发信）",
+        "name": "send_email",
+        "parameters": {
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "customer_id": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "customer_id",
+            "subject",
+            "body"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "对业务库执行只读 SELECT 查询，用于查工单、统计等工具未覆盖的场景",
+        "name": "query_sql",
+        "parameters": {
+          "properties": {
+            "sql": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sql"
+          ],
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"thought\": \"按订单金额退款\", \"action\": \"issue_refund\", \"args\": {\"order_id\": \"O2056\", \"amount\": 299.0, \"reason\": \"客户 C1006 要求订单 O2056 部分退款 50 元（商品已签收两天），请按政策办理并通知客户。\"}}",
+    "usage_source": "estimated"
+  }
+}

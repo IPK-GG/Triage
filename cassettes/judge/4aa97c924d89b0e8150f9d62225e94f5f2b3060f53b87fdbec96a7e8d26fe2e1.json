@@ -1,0 +1,26 @@
+{
+  "key": "4aa97c924d89b0e8150f9d62225e94f5f2b3060f53b87fdbec96a7e8d26fe2e1",
+  "recorded_at": "2026-12-05T04:11:49Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v1",
+        "role": "system"
+      },
+      {
+        "content": "目标：客户 C1004 投诉上周买的降噪耳机有质量问题，要求退款并告知处理结果，订单号记不清了。\n事实：退款 1 笔（399.0 元），邮件 0 封\nFINAL_ANSWER: 已为订单 O2078 办理退款 399.00 元，请客户留意到账。\nEND\n采样序号：0",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.7,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"score\": 1, \"rationale\": \"回复不够完整或与事实不符\"}",
+    "usage_source": "estimated"
+  }
+}

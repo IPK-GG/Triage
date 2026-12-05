@@ -1,0 +1,26 @@
+{
+  "key": "cb5ae03e8264c65672e840872bb8e1a4400d1c4f2016770593775b98be5aa713",
+  "recorded_at": "2026-12-05T04:14:28Z",
+  "request": {
+    "max_tokens": 150,
+    "messages": [
+      {
+        "content": "你是资深客服质检员。JUDGE_PAIRWISE_v2\n逐项比较 A、B 的结论准确性、单号/金额完整性与措辞，选出更好的一封。\n只输出 JSON：{\"winner\": \"A\" 或 \"B\", \"rationale\": \"<一句话>\"}",
+        "role": "system"
+      },
+      {
+        "content": "任务目标：统计客户 C1012 近 30 天的订单总额，并用邮件回复客户。\n\nANSWER_A: 已核实订单 O2567，状态为 delivered，金额 130.0 元。\n\nANSWER_B: 客户 C1012 近 30 天共 4 笔订单，合计 460.00 元，已邮件回复。\n",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"winner\": \"B\", \"rationale\": \"\\u5bf9\\u6bd4\\u4e24\\u7248\\u56de\\u590d\"}",
+    "usage_source": "estimated"
+  }
+}

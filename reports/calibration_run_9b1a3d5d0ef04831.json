@@ -1,0 +1,25 @@
+{
+  "labels": [],
+  "n": 100,
+  "run_id": "run_9b1a3d5d0ef04831",
+  "versions": {
+    "v1": {
+      "accuracy": 0.75,
+      "kappa": 0.5071,
+      "n": 100,
+      "position_flip_rate": 0.7,
+      "self_consistency": 0.66,
+      "self_consistency_pairwise": 0.7733,
+      "usable": false
+    },
+    "v2": {
+      "accuracy": 0.91,
+      "kappa": 0.8104,
+      "n": 100,
+      "position_flip_rate": 0.09,
+      "self_consistency": 0.69,
+      "self_consistency_pairwise": 0.7933,
+      "usable": true
+    }
+  }
+}

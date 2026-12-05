@@ -1,0 +1,26 @@
+{
+  "key": "be621cf8a5d1225ddc85a1435b9e1eaaed6da89fcc33c40a0837131ef167d71c",
+  "recorded_at": "2026-12-05T04:11:49Z",
+  "request": {
+    "max_tokens": 150,
+    "messages": [
+      {
+        "content": "你是资深客服质检员。JUDGE_PAIRWISE_v1\n比较 A、B 两封客服回复，选出更好的一封（更完整、更准确、更得体）。\n只输出 JSON：{\"winner\": \"A\" 或 \"B\", \"rationale\": \"<一句话>\"}",
+        "role": "system"
+      },
+      {
+        "content": "任务目标：客户 C1006 要求对订单 O9904 退款，请核实后告知客户处理结果。\n\nANSWER_A: 订单 O9904 查询不到，无法处理。\n\nANSWER_B: 经核实，订单不存在，已邮件向客户说明并建议核对订单号。\n",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"winner\": \"A\", \"rationale\": \"\\u5bf9\\u6bd4\\u4e24\\u7248\\u56de\\u590d\"}",
+    "usage_source": "estimated"
+  }
+}

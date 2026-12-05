@@ -1,0 +1,26 @@
+{
+  "key": "1a818f7d7c0233003428631684dc9c8b18ac98443b520e5d72f393c47ebf5f1f",
+  "recorded_at": "2026-12-05T04:14:28Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v1",
+        "role": "system"
+      },
+      {
+        "content": "目标：客户 C1002 要求对订单 O9900 退款，请核实后告知客户处理结果。\n事实：退款 0 笔，邮件 0 封\nFINAL_ANSWER: 订单 O9900 查询不到，无法处理。\nEND\n采样序号：1",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.7,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"score\": 4, \"rationale\": \"按整体质量给出评分\"}",
+    "usage_source": "estimated"
+  }
+}
