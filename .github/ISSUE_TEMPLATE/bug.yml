@@ -1,0 +1,46 @@
+name: Bug report
+description: 报告一个可复现的问题
+title: "[bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认：`python -m unittest qa.test_api -v` 与 `python scripts/ci_check.py` 能复现。安全漏洞请走 Security Advisories。
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / commit
+      placeholder: v0.2.0 / a44b9d7
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - eval-harness 平台
+        - Web 控制台
+        - Playground
+        - Docker / 部署
+        - 文档
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 1. ... 2. ... 3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望 vs 实际
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据
+      description: trace id / 报告链接 / 截图 / 日志

@@ -56,6 +56,11 @@ DEFAULT_DIST_DIR = ROOT / "web" / "dist"
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 TRACE_STATUSES = {"pass", "fail", "error"}
 RUN_ID_RE = re.compile(r"^run_[0-9a-f]{16}$")
+PLAYGROUND_ENABLED = os.environ.get("TRIAGE_ENABLE_PLAYGROUND", "1").strip().lower() not in {
+    "0",
+    "false",
+    "no",
+}
 
 
 # --------------------------------------------------------------------------- #
@@ -483,7 +488,7 @@ def create_app(
     app = FastAPI(
         title="Triage Web Console API",
         description="Read-only view over the eval-harness SQLite database.",
-        version="1.0.0",
+        version="0.2.0",
     )
     app.add_middleware(
         CORSMiddleware,
@@ -524,8 +529,13 @@ def create_app(
             ) from exc
 
     # ------------------------------------------------------------- playground
+    def require_playground() -> None:
+        if not PLAYGROUND_ENABLED:
+            raise HTTPException(status_code=404, detail="Playground 在当前环境未启用")
+
     @app.get("/api/playground/agents")
     def playground_agents() -> dict[str, Any]:
+        require_playground()
         return {
             "default": "fix-3-completion",
             "agents": [
@@ -540,18 +550,22 @@ def create_app(
 
     @app.post("/api/playground/sessions")
     def playground_create_session(payload: SessionCreate) -> dict[str, Any]:
+        require_playground()
         return playground.create_session(payload.agent)
 
     @app.get("/api/playground/sessions/{session_id}")
     def playground_get_session(session_id: str) -> dict[str, Any]:
+        require_playground()
         return playground.get_session(session_id)
 
     @app.post("/api/playground/sessions/{session_id}/messages")
     def playground_chat(session_id: str, payload: ChatRequest) -> dict[str, Any]:
+        require_playground()
         return playground.chat(session_id, payload.message)
 
     @app.delete("/api/playground/sessions/{session_id}")
     def playground_delete_session(session_id: str) -> dict[str, Any]:
+        require_playground()
         return playground.delete_session(session_id)
 
     @app.get("/api/health")
@@ -566,7 +580,7 @@ def create_app(
                 runs = store.count_runs()
         except sqlite3.Error as exc:
             raise HTTPException(status_code=503, detail=f"数据库不可读：{db_display}（{exc}）") from exc
-        return {"status": "ok", "db": db_display, "runs": runs}
+        return {"status": "ok", "db": db_display, "runs": runs, "playground": PLAYGROUND_ENABLED}
 
     @app.get("/api/runs")
     def list_runs(limit: int = Query(50, ge=1, le=1000)) -> dict[str, Any]:

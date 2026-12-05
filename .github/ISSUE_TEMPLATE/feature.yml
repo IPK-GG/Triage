@@ -1,0 +1,33 @@
+name: Feature request
+description: 提出一个可验收的功能
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 描述场景与当前痛点，不要先写实现。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 可测试的条目，例如接口返回、页面行为、指标断言。
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - eval-harness 平台
+        - Web 控制台
+        - Playground
+        - Docker / 部署
+        - 文档

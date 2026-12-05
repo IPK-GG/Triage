@@ -1,6 +1,6 @@
 [project]
 name = "eval-harness"
-version = "0.1.0"
+version = "0.2.0"
 description = "Agent evaluation & observability harness: traces, replay, world-state scoring, judge calibration, failure attribution"
 readme = "README.md"
 requires-python = ">=3.11"

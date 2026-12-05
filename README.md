@@ -167,6 +167,15 @@ scripts/              # 复现与 CI 门禁
 | 复现门禁 | `python scripts/ci_check.py` | 48/116、82/116、κ 断言通过 |
 | 容器 | `docker compose -f docker-compose.console.yml up -d` | healthy，只读挂载验证通过 |
 
+## 协作与环境
+
+- 分支 / 提交 / PR / 发布流程：[CONTRIBUTING.md](CONTRIBUTING.md)
+- Dev / Test / Staging / Prod 定义与晋级门禁：[docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md)
+- 安全模型与漏洞报告：[SECURITY.md](SECURITY.md)
+- 版本记录：[CHANGELOG.md](CHANGELOG.md)
+- Production overlay（关闭 Playground、根文件系统只读）：
+  `docker compose -f docker-compose.console.yml -f docker-compose.prod.yml up -d`
+
 ## 测试与 CI
 
 ```bash
