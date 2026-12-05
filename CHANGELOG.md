@@ -4,29 +4,13 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 
-- OpenAI-compatible provider conformance tests (local fake endpoint) and an optional live smoke script with a dry-run cost estimate; real-model keys are never required in CI.
-- Native `tool_calls` are converted into the harness ReAct JSON, and provider JSON extraction accepts parallel/multiple objects.
-- DeepSeek live smoke on 20 stratified cases: baseline 80% → fix-3 95%, total cost $0.088; results in `docs/LIVE_SMOKE.md`.
-- Agent **v4 capability round**: plan-first `query_sql` for ticket/aggregate tasks and refusal/not-found notifications; pass@1 70.7% → **94.8%** (110/116), only the 6 ambiguous multi-order cases remain. Reports and diffs regenerated; replay verdicts match.
+- Agent **v4 capability round**：工单/聚合任务先查 `query_sql`，拒赔与订单不存在也必须邮件告知客户；pass@1 70.7% → **94.8%**（110/116），只剩 6 条多订单歧义。报告与 diff 重新生成，replay 判定一致。
+- OpenAI-compatible provider conformance tests（本地假 endpoint）+ 可选 live smoke（`--dry-run` 先估费，CI 不需要 key）。
+- 原生 `tool_calls` 自动转换为 harness ReAct JSON；provider 一次输出多个 JSON 时取第一个可解析对象。
+- DeepSeek 20 条分层 smoke：baseline 80% → fix-3 95%，总成本 $0.088；结果见 `docs/LIVE_SMOKE.md`。
 
 ## [0.2.1] - 2026-12-05
-
-### Added
-
-- 独立的 **Test/QA 环境**：`docker-compose.test.yml`，项目 `triage-console-test`，端口 8011，独立 state volume。
-- 单轮 pass@1 的 95% Wilson 置信区间，以及 run diff 的 paired bootstrap 95% CI；报告、API 与控制台同步展示。
-- `scripts/github_api.py`：仓库维护用 GitHub API helper，带身份校验。
-
-### Changed
-
-- 依赖升级：`fastapi` 0.165.0、`uvicorn` 0.55.0、`actions/setup-node` v7。
-- Dependabot 配置忽略 Vite / `@vitejs/plugin-react` / TypeScript 的 major 升级，等待协调迁移。
-
-### Security
-
-- GitHub 自动化强制只允许 `IPK-GG` 身份；其他账号的 token 会被脚本拒绝。
-- 生产 overlay 关闭 Playground、根文件系统只读、日志轮转。
-
-## [0.2.0] - 2026-12-05
