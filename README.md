@@ -74,7 +74,7 @@ python -m evalharness list
 
 ## Web 控制台（可选）
 
-只读浏览 runs、trace、7 类归因、judge 校准、run diff 与报告；不改动评测链路。
+只读浏览 runs、trace、7 类归因、judge 校准、run diff 与报告；外加一个可以直接和 Agent 对话的 **Playground**（真实调用工具、修改业务库，可切换原始版/修复版对比行为）。
 
 ```bash
 # 1) 启动只读 API（仓库根目录）
@@ -86,7 +86,7 @@ npm install --ignore-scripts
 npm run build
 ```
 
-打开 <http://127.0.0.1:8000>。接口契约见 [docs/web/CONTRACT.md](docs/web/CONTRACT.md)，设计规范见 [docs/ui/DESIGN.md](docs/ui/DESIGN.md)。
+打开 <http://127.0.0.1:8000>。接口契约见 [docs/web/CONTRACT.md](docs/web/CONTRACT.md)，Playground 设计见 [docs/web/PLAYGROUND.md](docs/web/PLAYGROUND.md)，UI 规范见 [docs/ui/DESIGN.md](docs/ui/DESIGN.md)。
 
 ![Runs](docs/ui/screenshots/runs.png)
 
@@ -96,7 +96,9 @@ npm run build
 
 ![Diff](docs/ui/screenshots/diff.png)
 
-验收：`python -m unittest qa.test_api -v`（44 条契约/只读/安全测试），浏览器回归 `cd web && npm run e2e`（Playwright + 本机 Edge，18 项检查），报告见 [qa/REPORT.md](qa/REPORT.md)。
+![Playground](docs/ui/screenshots/playground.png)
+
+验收：`python -m unittest qa.test_api -v`（50 条契约/只读/安全/Playground 测试），浏览器回归 `cd web && npm run e2e`（Playwright + 本机 Edge，24 项检查），报告见 [qa/REPORT.md](qa/REPORT.md)。
 
 ## 目录
 
@@ -114,10 +116,10 @@ evalharness/          # 平台
 agent/                # 被测对象：约 300 行 ReAct + 三个修复版本
 sandbox/              # SQLite 业务库（customers/orders/tickets/refunds/emails）+ 5 个工具 + 退款政策
 dataset/              # v1.jsonl（116 条）+ 生成器
-server/               # 只读 FastAPI 控制台 API（runs / trace / diff / report）
-web/                  # React 19 + Vite 7 + TS 控制台（5 条路由 + Playwright E2E）
+server/               # 只读 FastAPI 控制台 API + 交互式 Playground
+web/                  # React 19 + Vite 7 + TS 控制台（6 条路由 + Playwright E2E）
 qa/                   # 契约测试、只读/安全审查、验收报告
-docs/web/             # 接口与页面契约
+docs/web/             # 接口与页面契约（含 PLAYGROUND.md）
 docs/ui/              # UI 规范、tokens、运行截图
 docs/RESUME.md        # 简历条目、STAR 叙事、面试问答、演示脚本
 Dockerfile.console    # 控制台多阶段镜像（Node 构建 + Python 只读服务）
@@ -160,8 +162,8 @@ scripts/              # 复现与 CI 门禁
 | 层 | 命令 | 结果 |
 |---|---|---|
 | 评测平台单测 | `python -m unittest discover -s tests -t .` | 38 passed |
-| 控制台契约 / 只读 / 安全 | `python -m unittest qa.test_api -v` | 44 passed |
-| 浏览器 E2E | `cd web && npm run e2e` | 19 checks passed |
+| 控制台契约 / 只读 / 安全 | `python -m unittest qa.test_api -v` | 50 passed |
+| 浏览器 E2E | `cd web && npm run e2e` | 24 checks passed |
 | 复现门禁 | `python scripts/ci_check.py` | 48/116、82/116、κ 断言通过 |
 | 容器 | `docker compose -f docker-compose.console.yml up -d` | healthy，只读挂载验证通过 |
 
@@ -190,7 +192,7 @@ docker compose -f docker-compose.console.yml down   # 只停这一个项目
 > `python -m evalharness ladder --mode replay --calibrate`。
 
 - 项目名固定为 `triage-console`，容器名 `triage-console`，端口 `8010`，不占用 8000/8080/3307/6379 等已有服务；
-- `./data` 与 `./reports` 以**只读**方式挂载，容器无法写评测数据；
+- `./data` 与 `./reports` 以**只读**方式挂载，容器无法写评测数据；Playground 的运行状态写入独立 volume `triage-console_triage-state`；
 - 不改动宿主机上其他 compose 项目（`deploy` / `docker` / `eom-2` / `eom-2-production`）；
 - 本机 Docker Hub 解析经过不可用镜像，compose 默认用 daocloud 镜像源；可直连时用 `.env` 覆盖（见 [.env.example](.env.example)）。
 

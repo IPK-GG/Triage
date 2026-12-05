@@ -39,6 +39,13 @@ from evalharness import attribution
 from evalharness import dataset as dataset_module
 from evalharness.db import read_json_text
 from evalharness.report import Metrics, compute_metrics
+from server.playground import (
+    AGENT_DESCRIPTIONS,
+    AGENT_LABELS,
+    ChatRequest,
+    PlaygroundService,
+    SessionCreate,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = ROOT / "data" / "eval.db"
@@ -486,6 +493,9 @@ def create_app(
         allow_headers=["*"],
     )
 
+    playground = PlaygroundService(ROOT, os.environ.get("TRIAGE_STATE_DIR"))
+    app.state.playground = playground
+
     @app.exception_handler(sqlite3.Error)
     async def _sqlite_error_handler(_request: Any, exc: sqlite3.Error) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": f"数据库不可读：{exc}"})
@@ -512,6 +522,37 @@ def create_app(
                 status_code=503,
                 detail=f"数据集不可读：{_display_path(datasets)}（{exc}）",
             ) from exc
+
+    # ------------------------------------------------------------- playground
+    @app.get("/api/playground/agents")
+    def playground_agents() -> dict[str, Any]:
+        return {
+            "default": "fix-3-completion",
+            "agents": [
+                {
+                    "key": key,
+                    "label": label,
+                    "description": AGENT_DESCRIPTIONS.get(key, ""),
+                }
+                for key, label in AGENT_LABELS.items()
+            ],
+        }
+
+    @app.post("/api/playground/sessions")
+    def playground_create_session(payload: SessionCreate) -> dict[str, Any]:
+        return playground.create_session(payload.agent)
+
+    @app.get("/api/playground/sessions/{session_id}")
+    def playground_get_session(session_id: str) -> dict[str, Any]:
+        return playground.get_session(session_id)
+
+    @app.post("/api/playground/sessions/{session_id}/messages")
+    def playground_chat(session_id: str, payload: ChatRequest) -> dict[str, Any]:
+        return playground.chat(session_id, payload.message)
+
+    @app.delete("/api/playground/sessions/{session_id}")
+    def playground_delete_session(session_id: str) -> dict[str, Any]:
+        return playground.delete_session(session_id)
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:

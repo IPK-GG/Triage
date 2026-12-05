@@ -8,11 +8,7 @@ venv/
 .ruff_cache/
 
 # runtime data (regenerable: python -m evalharness run ...)
-data/*.db
-data/*.db-wal
-data/*.db-shm
-data/*.jsonl
-data/*.log
+data/
 sandbox_tmp/
 reports/tmp/
 *.log

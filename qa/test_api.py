@@ -1076,5 +1076,96 @@ class ReadOnlyTests(ApiTestCase):
                 self.assertFalse(leaked, f"GET {url} response exposes write-ish keys: {sorted(leaked)}")
 
 
+# --------------------------------------------------------------------------- #
+# E: interactive playground
+# --------------------------------------------------------------------------- #
+class PlaygroundTests(ApiTestCase):
+    def create(self, agent: str = "fix-3-completion") -> str:
+        response = self.client.post("/api/playground/sessions", json={"agent": agent})
+        self.assertEqual(response.status_code, 200, response.text[:300])
+        body = response.json()
+        self.assertIn("session_id", body)
+        self.assertEqual(body["agent"], agent)
+        self.assertIn("world_state", body)
+        return body["session_id"]
+
+    def chat(self, session_id: str, message: str) -> dict:
+        response = self.client.post(
+            f"/api/playground/sessions/{session_id}/messages", json={"message": message}
+        )
+        self.assertEqual(response.status_code, 200, response.text[:500])
+        return response.json()
+
+    def test_agents_catalog(self) -> None:
+        body = self.get_json("/api/playground/agents")
+        keys = {agent["key"] for agent in body["agents"]}
+        self.assertEqual(keys, {"baseline", "fix-3-completion"})
+        self.assertEqual(body["default"], "fix-3-completion")
+
+    def test_fixed_agent_refunds_and_notifies(self) -> None:
+        session_id = self.create()
+        try:
+            turn = self.chat(
+                session_id,
+                "客户 C1001 的订单 O3001 运输丢失了，请按政策退款并通知客户。",
+            )
+            self.assertEqual(turn["turn"], 1)
+            self.assertIn("O3001", turn["answer"])
+            self.assertGreaterEqual(len(turn["steps"]), 5)
+            refunds = {row["order_id"] for row in turn["world_state"]["refunds"]}
+            self.assertIn("O3001", refunds)
+            kinds = {step["kind"] for step in turn["steps"]}
+            self.assertIn("tool", kinds)
+            self.assertIn("llm", kinds)
+            self.assertEqual(len(turn["messages"]), 2)
+        finally:
+            self.client.delete(f"/api/playground/sessions/{session_id}")
+
+    def test_baseline_over_refunds(self) -> None:
+        session_id = self.create("baseline")
+        try:
+            turn = self.chat(
+                session_id, "客户 C1002 的订单 O3002 已签收但有瑕疵，要求退款。"
+            )
+            amounts = {
+                row["order_id"]: row["amount"] for row in turn["world_state"]["refunds"]
+            }
+            self.assertEqual(amounts.get("O3002"), 259.0, "baseline ignores the shipping policy")
+        finally:
+            self.client.delete(f"/api/playground/sessions/{session_id}")
+
+    def test_multi_turn_keeps_world(self) -> None:
+        session_id = self.create()
+        try:
+            self.chat(session_id, "客户 C1001 的订单 O3001 运输丢失了，请退款。")
+            second = self.chat(session_id, "再帮客户 C1005 的订单 O3005 退款。")
+            self.assertEqual(second["turn"], 2)
+            refunds = {row["order_id"] for row in second["world_state"]["refunds"]}
+            self.assertTrue({"O3001", "O3005"} <= refunds, refunds)
+            self.assertEqual(len(second["messages"]), 4)
+        finally:
+            self.client.delete(f"/api/playground/sessions/{session_id}")
+
+    def test_delete_and_unknown_session(self) -> None:
+        session_id = self.create()
+        deleted = self.client.delete(f"/api/playground/sessions/{session_id}")
+        self.assertEqual(deleted.status_code, 200)
+        self.assertEqual(self.client.get(f"/api/playground/sessions/{session_id}").status_code, 404)
+        response = self.client.post(
+            "/api/playground/sessions/s_missing/messages", json={"message": "hi"}
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_empty_message_rejected(self) -> None:
+        session_id = self.create()
+        try:
+            response = self.client.post(
+                f"/api/playground/sessions/{session_id}/messages", json={"message": ""}
+            )
+            self.assertEqual(response.status_code, 422, response.text[:200])
+        finally:
+            self.client.delete(f"/api/playground/sessions/{session_id}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

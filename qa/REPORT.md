@@ -8,11 +8,11 @@
 
 ```text
 python -m unittest qa.test_api
-Ran 44 tests in 2.2s
+Ran 50 tests in 2.7s
 OK
 ```
 
-覆盖：health、runs 列表、run 详情（指标/分族/归因/judge）、traces 列表与筛选分页、trace 详情与 span 树、report、diff、404/422、缺 DB 503、注入与路径穿越、只读性指纹。
+覆盖：health、runs 列表、run 详情（指标/分族/归因/judge）、traces 列表与筛选分页、trace 详情与 span 树、report、diff、404/422、缺 DB 503、注入与路径穿越、只读性指纹，以及 Playground（会话创建、修复版退款、原始版超退、多轮世界状态、删除与 404）。
 
 > 首轮 3 个失败均为**测试自身**的假设错误，已修正：
 > 1. 报告文件名写成 `run_<id>.md`，实际是 `<id>.md`；
@@ -49,11 +49,12 @@ OK
 | `tsc --noEmit` | 0 error |
 | `npm run build`（Vite 7） | 成功，dist 344 KB JS / 11.7 KB CSS |
 | 路由 | `/runs`、`/runs/:id`、`/runs/:id/traces/:id`、`/diff`、`/reports/:id` 均可直达（FastAPI SPA fallback） |
-| 页面渲染 | 无头 Edge 截图 4 张，见 `docs/ui/screenshots/` |
+| 页面渲染 | 无头 Edge 截图 5 张，见 `docs/ui/screenshots/` |
+| 交互 Playground | 直接对话、工具轨迹、世界状态；修复版退 199 vs 原始版退 259 |
 | 空/错状态 | 缺 DB 时后端 503，前端 ErrorState；无 trace 时 EmptyState |
 | 只读 | 界面无写操作，顶部常驻“只读” |
 
-### 4.1 Playwright 浏览器回归（19 项，全部通过）
+### 4.1 Playwright 浏览器回归（24 项，全部通过）
 
 `web/e2e/smoke.mjs` 使用 `playwright-core` + 本机 Edge（无需下载浏览器）：
 
@@ -64,6 +65,8 @@ run: family filter (delivered_shipping = 6)
 trace: span tree / attribution / kind badges
 diff: heading / +29.3 pp / family row
 report: heading / markdown rendered
+playground: answer references O3001 / ReAct steps / 2 refunds
+playground: baseline over-refunds 259.00 (no shipping policy)
 a11y: Enter opens a run
 responsive: no horizontal overflow (390×844)
 console: no errors

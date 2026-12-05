@@ -64,7 +64,7 @@ updated: 2026-12-05
 
 | 组件 | 规格 | 状态 |
 |---|---|---|
-| `TopBar` | 品牌 + 路径 + 只读 + 健康点 | 健康 / DB 不可用 / 连接中 |
+| `TopBar` | 品牌 + 主导航（评测 / Playground）+ 路径 + 只读 + 健康点 | 健康 / DB 不可用 / 连接中 |
 | `StatusBadge` | 圆点 + 文本，pass/completed 绿、fail 红、error 紫 | — |
 | `MetricCard` | 标签（12px 大写）+ 数值（24px mono）+ hint | default / pass / fail / warn |
 | `AttributionBars` | 名称 116px + 轨道 + 值（数量+占比）；按最大值归一 | 有失败 / 无失败 |
@@ -111,6 +111,16 @@ updated: 2026-12-05
 
 - Markdown 渲染：标题、表格、代码块、blockquote。
 - 来源注明 `evalharness.report` 生成。
+
+### Playground
+
+- 左侧对话面板：用户气泡右对齐（accent 边框），Agent 气泡左对齐；顶部显示当前版本与轮数；空态给 4 条快捷示例。
+- 输入区：两行 textarea，Enter 发送、Shift+Enter 换行，发送中禁用并显示「执行中…」。
+- 右侧检查器：
+  - 执行轨迹：kind 徽标（LLM/TOOL/GUARD/PARSE/FINAL）+ 名称 + 耗时 + 状态，`<details>` 展开参数/结果 JSON；
+  - 世界状态：退款/邮件/订单三个计数、退款明细（单号 + 金额）、订单状态 chips（refunded 红 / delivered 绿 / lost 橙）。
+- 版本切换（修复版 / 原始版）会重建会话；「新会话」清空世界。
+- 演示对比：修复版退 199（lost 全退）vs 原始版退 259（忽略 20 运费），用同一套 UI 直接看出差异。
 
 ## 7. 状态与错误
 

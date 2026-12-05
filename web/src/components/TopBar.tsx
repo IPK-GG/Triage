@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import type { Health } from "../api/types";
 
@@ -19,6 +19,20 @@ export function TopBar() {
         <span className="brand-name">Triage</span>
         <span className="brand-sub">Eval Console</span>
       </Link>
+      <nav className="main-nav" aria-label="主导航">
+        <NavLink
+          to="/runs"
+          className={({ isActive }) => `nav-link ${isActive ? "nav-active" : ""}`}
+        >
+          评测
+        </NavLink>
+        <NavLink
+          to="/playground"
+          className={({ isActive }) => `nav-link ${isActive ? "nav-active" : ""}`}
+        >
+          Playground
+        </NavLink>
+      </nav>
       <nav className="crumb" aria-label="breadcrumb">
         <span className="crumb-path">{location.pathname}</span>
       </nav>

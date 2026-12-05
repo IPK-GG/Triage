@@ -16,6 +16,8 @@ services:
         PYTHON_IMAGE: ${TRIAGE_PYTHON_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
     image: triage-console:local
     container_name: triage-console
+    environment:
+      TRIAGE_STATE_DIR: /app/state
     ports:
       - "8010:8000"          # 8000/8080/3307/6379 are already used by other projects
     volumes:
@@ -27,6 +29,9 @@ services:
         source: ./reports
         target: /app/reports
         read_only: true
+      - type: volume
+        source: triage-state
+        target: /app/state
     restart: unless-stopped
     healthcheck:
       test:
@@ -38,3 +43,6 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
+
+volumes:
+  triage-state:

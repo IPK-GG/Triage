@@ -181,3 +181,53 @@ export interface ReportResponse {
   run_id: string;
   markdown: string;
 }
+
+// ---------------------------------------------------------------- playground
+export interface PlaygroundAgent {
+  key: string;
+  label: string;
+  description: string;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface WorldState {
+  refunds: { order_id: string; ticket_id: string | null; amount: number }[];
+  emails: { customer_id: string; subject: string }[];
+  orders: { id: string; status: string }[];
+  tickets: { id: string; status: string }[];
+}
+
+export interface PlaygroundStep {
+  id: string;
+  kind: string;
+  name: string;
+  status: string;
+  error: string | null;
+  started_at: string;
+  duration_ms: number | null;
+  attributes: Record<string, unknown>;
+}
+
+export interface PlaygroundSession {
+  session_id: string;
+  agent: string;
+  agent_label: string;
+  messages: ChatMessage[];
+  turns: number;
+  world_state: WorldState;
+}
+
+export interface PlaygroundTurn {
+  session_id: string;
+  agent: string;
+  turn: number;
+  answer: string;
+  steps: PlaygroundStep[];
+  world_state: WorldState;
+  messages: ChatMessage[];
+  trace_id: string;
+}

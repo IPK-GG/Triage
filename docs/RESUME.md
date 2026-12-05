@@ -16,7 +16,7 @@
 - 实现 **record/replay**：按 `sha256(model|messages|tools|temperature|seed|max_tokens)` 录制模型响应（1,945 条 cassette），把工具返回的随机 ID 改为库内序号，使多步轨迹可稳定回放；464 条 trace 的 record→replay 判定 0 差异。
 - 设计 **7 类失败归因** 规则（参数/政策、循环、上下文溢出、提前结束、工具选错、忽略结果、格式错误），按固定优先级跑在 span 树上；据此定位并修复校验层、控制流、完成度三类问题，pass@1 41.4% → 51.7% → 60.3% → 70.7%，每轮只改一个变量。
 - 建立 **judge 校准**：100 条分层抽样（40/40/20），计算 Cohen's κ、T=0.7 三次采样自一致率、A/B 位置翻转率；整体打分式 judge κ=0.507 判为不可用，rubric 逐项核对版 κ=0.810 才允许作为次要维度。
-- 交付 **只读 Web 控制台**（FastAPI + React 19/Vite/TS）：Runs / Run 详情 / Trace span 树 / Run diff / 报告五条路径；Playwright + 本机 Edge 19 项 E2E，移动端与键盘可访问性回归；Docker 独立 compose 项目，与宿主机既有项目隔离。
+- 交付 **只读 Web 控制台 + 交互式 Playground**（FastAPI + React 19/Vite/TS）：Runs / Run 详情 / Trace span 树 / Run diff / 报告，以及可切换原始版与修复版、直接对话并实时查看工具调用与世界状态变化的 Agent 演示页；Playwright + 本机 Edge 24 项 E2E。
 
 ## 3. 简历条目（English）
 
@@ -24,7 +24,7 @@
 - Implemented **record/replay** over 1,945 cassettes with a stable request hash and deterministic tool IDs; 464 traces replay with zero verdict differences, enabling single-variable ablations.
 - Designed **seven rule-based failure classes** over the span tree and used them to drive three agent fixes (validation, control flow, completion), lifting pass@1 from 41.4% to 70.7% with one variable per round.
 - Calibrated the LLM judge with **Cohen's κ (0.507 → 0.810)**, self-consistency, and position-bias tests; the judge is secondary and gated by κ ≥ 0.6.
-- Shipped a read-only **FastAPI + React/TypeScript** console (runs, traces, diff, reports) with 19 Playwright E2E checks and an isolated Docker Compose project.
+- Shipped a read-only **FastAPI + React/TypeScript** console (runs, traces, diff, reports) plus an interactive **Playground** to chat with the agent and compare baseline vs fixed behavior live; 24 Playwright E2E checks and an isolated Docker Compose project.
 
 ## 4. STAR 叙事（面试 2 分钟版）
 
@@ -57,7 +57,8 @@ A：可复现性。除了 hash 规范化，还要处理 Windows 沙箱下 SQLite
 3. baseline Run 页：归因 17/13/12/11/6/5/4、judge κ 0.507 标红“不可用”
 4. Trace 页：点开一条 `delivered_shipping`，展示“退 199 违反政策（应 179）”的证据链
 5. Diff 页：baseline → final，+29.3 pp，分族 +6/+8/+5/+4/+5
-6. 报告页：指着 κ 表和“judge 仅次要维度”说明评测可信度
+6. Playground：修复版退 199 并发邮件；切原始版同一请求退 259（多退 20 运费），右侧轨迹与世界状态同步变化
+7. 报告页：指着 κ 表和“judge 仅次要维度”说明评测可信度
 
 ## 7. 诚实边界（面试被追问时主动说）
 

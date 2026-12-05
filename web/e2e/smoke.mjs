@@ -118,14 +118,42 @@ try {
   await expectText(page, "评测报告", "report: heading");
   check((await page.locator(".markdown h1").count()) > 0, "report: markdown rendered");
 
-  // 6. keyboard navigation from runs list
+  // 6. playground: chat with the agent, inspect steps and world state
+  await page.goto(`${BASE}/playground`, { waitUntil: "networkidle" });
+  await page.locator(".quick-prompt").first().waitFor({ timeout: 10000 });
+  await page.locator(".quick-prompt").first().click();
+  await page.locator(".chat-thinking").waitFor({ state: "detached", timeout: 15000 });
+  await page.locator(".chat-assistant .chat-bubble").last().waitFor({ timeout: 5000 });
+  const answer = (await page.locator(".chat-assistant .chat-bubble").last().innerText()).trim();
+  check(answer.includes("O3001"), "playground: answer references O3001", answer.slice(0, 80));
+  await page.locator(".step-row").first().waitFor({ timeout: 5000 });
+  const stepCount = await page.locator(".step-row").count();
+  check(stepCount >= 5, "playground: ReAct steps rendered", `steps=${stepCount}`);
+  const refundCount = await page.locator(".refund-list li").count();
+  check(refundCount === 2, "playground: world state has 2 refunds", `refunds=${refundCount}`);
+  await page.screenshot({ path: `${SHOTS}/e2e-playground.png`, fullPage: true });
+
+  // switch to the deliberately broken baseline: same request, over-refund
+  await page.selectOption('select[aria-label="选择 Agent 版本"]', "baseline");
+  await page.locator(".quick-prompt").first().waitFor({ timeout: 10000 });
+  await page.locator(".quick-prompt").nth(1).click();
+  await page.locator(".chat-thinking").waitFor({ state: "detached", timeout: 15000 });
+  const baselineRefunds = await page.locator(".refund-list li").allInnerTexts();
+  check(
+    baselineRefunds.some((text) => text.includes("259.00")),
+    "playground: baseline over-refunds 259.00 (no shipping policy)",
+    baselineRefunds.join(" | "),
+  );
+  await page.screenshot({ path: `${SHOTS}/e2e-playground-baseline.png`, fullPage: true });
+
+  // 7. keyboard navigation from runs list
   await page.goto(`${BASE}/runs`, { waitUntil: "networkidle" });
   await page.locator(".runs-table tbody tr").first().focus();
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/runs\/run_/, { timeout: 5000 });
   pass("a11y: Enter opens a run");
 
-  // 7. mobile layout: no horizontal overflow
+  // 8. mobile layout: no horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/runs/run_9b1a3d5d0ef04831`, { waitUntil: "networkidle" });
   const overflow = await page.evaluate(

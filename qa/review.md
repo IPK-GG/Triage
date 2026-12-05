@@ -15,6 +15,8 @@
 | GET 风暴后 DB 不变 | ✅ | `qa.test_api.ReadOnlyTests.test_get_requests_do_not_mutate_db`：size / mtime_ns / sha256 / 行数 / id 校验和 / journal_mode 全一致 |
 
 > 说明：`/api/health` 的 `ReadStore` 在 `mode=ro` 下执行 `PRAGMA journal_mode` 只是读取当前值，不会切换模式；测试已验证 mtime 不变。
+>
+> Playground 是唯一会写数据的入口，但它只写独立的 `data/playground.db`、`data/playground_cassettes/` 与 `sandbox_tmp/playground/`；评测库 `data/eval.db` 全程只读，指纹测试覆盖。
 
 ## 2. 注入与路径（P0）
 

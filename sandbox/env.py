@@ -41,7 +41,9 @@ _COLUMNS = {
 class Sandbox:
     def __init__(self, path: Path):
         self.path = Path(path)
-        self._conn = sqlite3.connect(str(self.path), timeout=10.0)
+        self._conn = sqlite3.connect(
+            str(self.path), check_same_thread=False, timeout=10.0
+        )
         self._conn.row_factory = sqlite3.Row
 
     # ------------------------------------------------------------------ build
