@@ -68,6 +68,32 @@ python -m evalharness list
 第一次真跑（没有 cassette）用 `--mode record`；之后 `--mode replay` 保证模型侧完全一致。
 接真实模型：`python -m evalharness run --backend openai --model deepseek-chat`（需 `DEEPSEEK_API_KEY`）。
 
+## Web 控制台（可选）
+
+只读浏览 runs、trace、7 类归因、judge 校准、run diff 与报告；不改动评测链路。
+
+```bash
+# 1) 启动只读 API（仓库根目录）
+python -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+
+# 2) 构建前端（另一个终端）
+cd web
+npm install --ignore-scripts
+npm run build
+```
+
+打开 <http://127.0.0.1:8000>。接口契约见 [docs/web/CONTRACT.md](docs/web/CONTRACT.md)，设计规范见 [docs/ui/DESIGN.md](docs/ui/DESIGN.md)。
+
+![Runs](docs/ui/screenshots/runs.png)
+
+![Run detail](docs/ui/screenshots/run.png)
+
+![Trace](docs/ui/screenshots/trace.png)
+
+![Diff](docs/ui/screenshots/diff.png)
+
+验收：`python -m unittest qa.test_api -v`（44 条契约/只读/安全测试），报告见 [qa/REPORT.md](qa/REPORT.md)。
+
 ## 目录
 
 ```
@@ -84,10 +110,16 @@ evalharness/          # 平台
 agent/                # 被测对象：约 300 行 ReAct + 三个修复版本
 sandbox/              # SQLite 业务库（customers/orders/tickets/refunds/emails）+ 5 个工具 + 退款政策
 dataset/              # v1.jsonl（116 条）+ 生成器
+server/               # 只读 FastAPI 控制台 API（runs / trace / diff / report）
+web/                  # React 19 + Vite 7 + TS 控制台（5 条路由）
+qa/                   # 契约测试、只读/安全审查、验收报告
+docs/web/             # 接口与页面契约
+docs/ui/              # UI 规范、tokens、运行截图
 cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
 tests/                # 38 个单测：cassette / scorer / 归因 / κ / replay 确定性
+scripts/              # 复现与 CI 门禁
 ```
 
 ## 三个关键设计
