@@ -65,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ladder.add_argument("--calibrate", action="store_true", help="calibrate judge on baseline")
     p_ladder.add_argument("--n-calib", type=int, default=100)
 
+    p_judge = sub.add_parser("judge", help="score every trace of a run with the LLM judge")
+    p_judge.add_argument("--run", required=True)
+    p_judge.add_argument("--dataset", default="dataset/v1.jsonl")
+    p_judge.add_argument("--version", default="v1", choices=["v1", "v2"])
+
     p_list = sub.add_parser("list", help="list runs")
     p_list.add_argument("--limit", type=int, default=20)
 
@@ -179,6 +184,46 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"diff {diff_out}")
                 print(f"report {out}")
                 previous = summary.run_id
+        return 0
+
+    if args.command == "judge":
+        from evalharness.judge import Judge
+        from evalharness.llm import build_client
+
+        with Store(db_path) as store:
+            client = build_client(
+                backend="mock",
+                model="mock-judge",
+                cassette_dir=str(Path(args.cassettes) / "judge"),
+                mode="auto",
+            )
+            judge = Judge(client, args.version)
+            cases = {c.id: c for c in dataset.cases}
+            scored = 0
+            mean = 0.0
+            for trace in store.traces_for_run(args.run):
+                if trace["status"] not in {"pass", "fail"}:
+                    continue
+                case = cases.get(trace["case_id"])
+                if case is None:
+                    continue
+                existing = {
+                    s["scorer"] for s in store.scores_for_trace(trace["id"])
+                }
+                scorer = f"llm_judge_{args.version}"
+                if scorer in existing:
+                    continue
+                result = judge.score(case, trace, sample=0, temperature=0.0)
+                store.insert_score(
+                    trace_id=trace["id"],
+                    scorer=scorer,
+                    value=float(result["value"]),
+                    rationale=result["rationale"],
+                    judge_model=f"mock-judge@{args.version}",
+                )
+                mean += float(result["value"])
+                scored += 1
+            print(f"judged {scored} traces, mean score {mean / scored:.3f}" if scored else "nothing to judge")
         return 0
 
     if args.command == "list":

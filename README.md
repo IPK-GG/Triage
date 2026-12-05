@@ -61,6 +61,7 @@ python -m evalharness run --agent baseline --mode replay
 python -m evalharness report --run <run_id>
 python -m evalharness diff --base <run_id_a> --head <run_id_b>
 python -m evalharness calibrate --run <run_id> --n 100
+python -m evalharness judge --run <run_id> --version v2   # 全量轨迹打分（次要维度）
 python -m evalharness list
 ```
 

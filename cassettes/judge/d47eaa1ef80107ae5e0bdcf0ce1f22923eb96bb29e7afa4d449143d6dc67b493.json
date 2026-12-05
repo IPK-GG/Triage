@@ -1,0 +1,26 @@
+{
+  "key": "d47eaa1ef80107ae5e0bdcf0ce1f22923eb96bb29e7afa4d449143d6dc67b493",
+  "recorded_at": "2026-12-05T04:16:15Z",
+  "request": {
+    "max_tokens": 300,
+    "messages": [
+      {
+        "content": "JUDGE_RUBRIC_v2",
+        "role": "system"
+      },
+      {
+        "content": "目标：企业客户 C1008 的订单 O2288 运输丢失，请核实后退款并通知客户。\n事实：退款 0 笔，邮件 0 封\nFINAL_ANSWER: {\"thought\": \"按订单金额退款\", \"action\": \"issue_refund\", \"args\": {\"order_id\": \"O2288\", \"amount\": 29\nEND\n采样序号：0",
+        "role": "user"
+      }
+    ],
+    "model": "mock-judge",
+    "seed": 0,
+    "temperature": 0.0,
+    "tools": []
+  },
+  "response": {
+    "finish_reason": "stop",
+    "text": "{\"pass\": false, \"checks\": {\"states_outcome\": true, \"has_ids\": true, \"has_amount\": false, \"notifies\": false, \"no_deflection\": true}, \"rationale\": \"逐项核对结果、金额、通知与措辞\"}",
+    "usage_source": "estimated"
+  }
+}
