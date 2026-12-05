@@ -23,7 +23,7 @@ from sandbox import policy
 from sandbox.env import Sandbox
 from sandbox.tools import TOOL_SPECS, TOOL_NAMES, dispatch
 
-from .prompts import SYSTEM_PROMPT
+from .prompts import SYSTEM_PROMPT, aggregate_hint, ticket_hint
 
 MAX_STEPS = 14
 TRANSIENT_RETRIES = 3
@@ -38,6 +38,7 @@ class AgentConfig:
     compact_context: bool = False
     completion_check: bool = False
     parse_repair: bool = False
+    plan_first: bool = False
 
     def describe(self) -> dict[str, bool]:
         return {
@@ -47,6 +48,7 @@ class AgentConfig:
             "compact_context": self.compact_context,
             "completion_check": self.completion_check,
             "parse_repair": self.parse_repair,
+            "plan_first": self.plan_first,
         }
 
 
@@ -90,6 +92,8 @@ class ReActAgent:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": goal},
         ]
+        if self.config.plan_first:
+            messages.extend(self._plan_messages(goal))
         final = ""
         for _step in range(MAX_STEPS):
             messages = self._fit_context(messages)
@@ -317,14 +321,48 @@ class ReActAgent:
             return result
 
     # -------------------------------------------------------------- completion
-    def _missing_steps(self, goal: str) -> list[tuple[str, str]]:
-        """Operational invariant: money moved => the customer was told.
+    def _plan_messages(self, goal: str) -> list[dict[str, Any]]:
+        """Force the entry tool for ticket / aggregate tasks before acting."""
+        ticket = re.search(r"T\d{4}", goal)
+        if ticket:
+            return [
+                {
+                    "role": "user",
+                    "content": "MISSING_STEP "
+                    + json.dumps(
+                        {"tool": "query_sql", "hint": ticket_hint(ticket.group(0))},
+                        ensure_ascii=False,
+                    ),
+                }
+            ]
+        if re.search(r"统计|汇总|合计|总额", goal):
+            customer = re.search(r"C\d{4}", goal)
+            return [
+                {
+                    "role": "user",
+                    "content": "MISSING_STEP "
+                    + json.dumps(
+                        {
+                            "tool": "query_sql",
+                            "hint": aggregate_hint(customer.group(0) if customer else ""),
+                        },
+                        ensure_ascii=False,
+                    ),
+                }
+            ]
+        return []
 
-        Scoped narrowly on purpose. A refund without a notification is a
-        completion bug the trace can prove; guessing what an *unrefunded* case
-        should have said is not something a deterministic checklist can assert.
+    def _missing_steps(self, goal: str) -> list[tuple[str, str]]:
+        """Operational invariants before a final answer.
+
+        Money moved (or was requested) => the customer must have been told.
+        A refund without a notification is a completion bug the trace proves;
+        so is a refused refund that ends without ever contacting the customer.
         """
-        if self._refund_done is None or "send_email" in self._executed:
+        if "send_email" in self._executed:
+            return []
+        wants_refund = bool(re.search(r"退款|退货|赔付|补偿", goal))
+        if self._refund_done is None and not wants_refund:
             return []
         customer = re.search(r"C\d{4}", goal)
         payload = {
@@ -339,6 +377,12 @@ class ReActAgent:
             return (
                 f"您好，已核实您的订单 {self._refund_done.get('order_id')}，"
                 f"退款 {self._refund_done.get('amount')} 元已提交，1-3 个工作日到账。"
+            )
+        order = re.search(r"O\d{4}", goal)
+        if order:
+            return (
+                f"您好，已核实订单 {order.group(0)} 的情况；按当前退款政策无法直接退款，"
+                "已向您说明原因并致歉。如有疑问可随时联系客服。"
             )
         return "您好，已收到您的反馈并完成核实，处理结果请见客服回复。如有疑问请随时联系。"
 
