@@ -180,9 +180,10 @@ scripts/              # 复现与 CI 门禁
 
 ```bash
 python -m unittest discover -s tests -t .
+python scripts/ensure_fixture.py    # 首次/CI：还原固定评测库
 python -m unittest qa.test_api -v
 python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ，CI 用
-cd web && npm run e2e        # Playwright + 本机 Edge，19 项浏览器回归
+cd web && npm run e2e        # Playwright + 本机 Edge，24 项浏览器回归
 ```
 
 也可以直接用 `make test` / `make qa` / `make e2e` / `make reproduce` / `make docker-up`。

@@ -30,6 +30,7 @@
 
 ```bash
 python -m unittest discover -s tests -t .     # 38
+python scripts/ensure_fixture.py               # 固定评测库（首次）
 python -m unittest qa.test_api -v              # 50
 cd web && npm run build && npm run e2e        # build + 24 E2E
 python scripts/ci_check.py                     # replay 数字断言
