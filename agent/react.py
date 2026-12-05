@@ -39,6 +39,7 @@ class AgentConfig:
     completion_check: bool = False
     parse_repair: bool = False
     plan_first: bool = False
+    explain_refusals: bool = False
 
     def describe(self) -> dict[str, bool]:
         return {
@@ -49,6 +50,7 @@ class AgentConfig:
             "completion_check": self.completion_check,
             "parse_repair": self.parse_repair,
             "plan_first": self.plan_first,
+            "explain_refusals": self.explain_refusals,
         }
 
 
@@ -362,7 +364,9 @@ class ReActAgent:
         if "send_email" in self._executed:
             return []
         wants_refund = bool(re.search(r"退款|退货|赔付|补偿", goal))
-        if self._refund_done is None and not wants_refund:
+        if self._refund_done is None and not (
+            self.config.explain_refusals and wants_refund
+        ):
             return []
         customer = re.search(r"C\d{4}", goal)
         payload = {

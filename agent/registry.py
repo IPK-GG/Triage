@@ -32,6 +32,7 @@ VARIANTS: dict[str, AgentConfig] = {
         completion_check=True,
         parse_repair=True,
         plan_first=True,
+        explain_refusals=True,
     ),
 }
 
