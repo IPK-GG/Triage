@@ -27,6 +27,12 @@
 - 报告页渲染本地 Markdown；若未来允许用户上传报告，必须增加 HTML 清洗。
 - Playground 会话保存在内存，重启即失效；这是有意的隔离取舍。
 
+## 自动化账号边界
+
+- 本项目的 GitHub 自动化**只允许**操作 `IPK-GG/Triage`；脚本 `scripts/github_api.py` 在每次调用前校验 token 身份，非 `IPK-GG` 直接拒绝。
+- 禁止访问、读取或写入任何其他 GitHub 账号（历史上本机曾存在另一个账号的凭据，项目代码不会读取它）。
+- Token 存放在仓库外的 `%USERPROFILE%\.triage\github_token`，不进版本库；撤销授权后脚本会直接失败而不是回退到其他凭据。
+
 ## 密钥与数据
 
 - 仓库不得包含 `.env`、PAT、API Key；`.env` 已在 `.gitignore`。
