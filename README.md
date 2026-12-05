@@ -78,7 +78,7 @@ python -m evalharness list
 ```
 
 第一次真跑（没有 cassette）用 `--mode record`；之后 `--mode replay` 保证模型侧完全一致。
-接真实模型：`python -m evalharness run --backend openai --model deepseek-chat`（需 `DEEPSEEK_API_KEY`）。
+接真实模型：`python -m evalharness run --backend openai --model deepseek-chat`（需 `DEEPSEEK_API_KEY`）；先看 [docs/PROVIDERS.md](docs/PROVIDERS.md) 的估费与 `--dry-run`。
 
 ## Web 控制台（可选）
 
@@ -135,7 +135,7 @@ docker-compose.console.yml  # 独立 compose 项目 triage-console，端口 8010
 cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
-tests/                # 38 个单测：cassette / scorer / 归因 / κ / replay 确定性
+tests/                # 47 个单测：cassette / scorer / 归因 / κ / 统计 / provider 协议 / replay
 scripts/              # 复现与 CI 门禁
 ```
 
@@ -169,7 +169,7 @@ scripts/              # 复现与 CI 门禁
 
 | 层 | 命令 | 结果 |
 |---|---|---|
-| 评测平台单测 | `python -m unittest discover -s tests -t .` | 38 passed |
+| 评测平台单测 | `python -m unittest discover -s tests -t .` | 47 passed |
 | 控制台契约 / 只读 / 安全 | `python -m unittest qa.test_api -v` | 50 passed |
 | 浏览器 E2E | `cd web && npm run e2e` | 24 checks passed |
 | 复现门禁 | `python scripts/ci_check.py` | 48/116、82/116、κ 断言通过 |
