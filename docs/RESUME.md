@@ -1,6 +1,6 @@
 # 简历与面试材料 · Triage
 
-> 仓库：<https://github.com/IPK-GG/Triage> · Release：<https://github.com/IPK-GG/Triage/releases/tag/v0.2.0>
+> 仓库：<https://github.com/IPK-GG/Triage> · Release：<https://github.com/IPK-GG/Triage/releases/tag/v0.2.1>
 
 > 一句话：**给 LLM Agent 做可解释、可校准、可复现的评测平台**，并用它把一个客服 Agent 从 41.4% 修到 70.7%。
 
