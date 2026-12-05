@@ -491,7 +491,7 @@ def create_app(
     app = FastAPI(
         title="Triage Web Console API",
         description="Read-only view over the eval-harness SQLite database.",
-        version="0.2.0",
+        version="0.2.1",
     )
     app.add_middleware(
         CORSMiddleware,
