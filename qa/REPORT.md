@@ -76,6 +76,21 @@ E2E 首轮发现并修复了两个真实问题：
 
 截图核对：Runs 列表数字、Run 页归因 17/13/12/11/6/5/4 与 judge 0.507/0.810、Trace 页 span 树与 `tool_arg_error` 证据、Diff 页 +29.3 pp 与分族 +6/+8/+5/+4/+5，均与报告一致。
 
+### 4.2 Docker 验收（独立 compose 项目）
+
+```text
+project      triage-console (独立)
+image        triage-console:local（多阶段：node 构建 → python 只读服务）
+container    triage-console | Up (healthy) | 0.0.0.0:8010->8000
+mounts       ./data、./reports 均 read_only
+```
+
+- 容器内以非 root（uid=10001）运行；`touch /app/data/...` 与 `/app/reports/...` 均返回 `Read-only file system`。
+- 健康检查通过：`GET http://127.0.0.1:8010/api/health` → `{"status":"ok","db":"data/eval.db","runs":4}`。
+- 对容器跑同一套 Playwright E2E（`BASE_URL=http://127.0.0.1:8010`）→ 19 项全部通过。
+- 隔离性：`docker compose ls` 新增 `triage-console (1)`，原有 `deploy (2)` / `docker (15)` / `eom-2 (2)` / `eom-2-production (4)` 状态与数量不变；未执行任何全局 `prune` / `down`。
+- 镜像源：本机 Docker Hub 解析异常，compose 通过 build args 使用 daocloud 镜像；可在 `.env` 覆盖回官方镜像。
+
 ## 5. 已知限制
 
 - E2E 依赖本机 Edge 可执行文件（`EDGE_PATH` 可覆盖），未纳入 GitHub CI（runner 无 Edge，需额外下载浏览器）。

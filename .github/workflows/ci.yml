@@ -37,3 +37,10 @@ jobs:
         run: cd web && npm run build
       - name: Contract + read-only tests
         run: python -m unittest qa.test_api -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build console image
+        run: docker build -f Dockerfile.console -t triage-console:ci .

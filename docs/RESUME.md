@@ -1,0 +1,70 @@
+# 简历与面试材料 · Triage
+
+> 一句话：**给 LLM Agent 做可解释、可校准、可复现的评测平台**，并用它把一个客服 Agent 从 41.4% 修到 70.7%。
+
+## 1. 项目定位（写简历时用这句）
+
+**中文**：面向 LLM Agent 的评测与可观测性平台，覆盖轨迹采集、确定性世界状态评分、7 类失败归因、LLM judge 的 κ 校准，以及固定模型响应下的 record/replay 消融；配套一个故意不健壮的 ReAct Agent 与 SQLite 业务沙箱，三轮修复把 pass@1 从 41.4% 提升到 70.7%。
+
+**English**：An evaluation and observability platform for LLM agents: trace/span capture, deterministic world-state scoring, rule-based failure attribution, judge calibration (Cohen's κ, self-consistency, position bias), and record/replay ablation with frozen model responses. Ships a deliberately fragile ReAct support agent on a SQLite sandbox; three targeted fixes lift pass@1 from 41.4% to 70.7%.
+
+> 注意：这不是“又一个 Web 后台”。主线是 **LLM 评测工程**，Web 控制台只是把证据可视化的展示层。
+
+## 2. 简历条目（中文，可直接用）
+
+- 设计并实现 LLM Agent 评测平台：SQLite（WAL）存储 runs/traces/spans/scores，span 树还原 ReAct 轨迹；主指标由**业务库世界状态**（退款单号/金额、邮件、订单状态）确定性判定，避免 LLM 打分漂移。
+- 实现 **record/replay**：按 `sha256(model|messages|tools|temperature|seed|max_tokens)` 录制模型响应（1,945 条 cassette），把工具返回的随机 ID 改为库内序号，使多步轨迹可稳定回放；464 条 trace 的 record→replay 判定 0 差异。
+- 设计 **7 类失败归因** 规则（参数/政策、循环、上下文溢出、提前结束、工具选错、忽略结果、格式错误），按固定优先级跑在 span 树上；据此定位并修复校验层、控制流、完成度三类问题，pass@1 41.4% → 51.7% → 60.3% → 70.7%，每轮只改一个变量。
+- 建立 **judge 校准**：100 条分层抽样（40/40/20），计算 Cohen's κ、T=0.7 三次采样自一致率、A/B 位置翻转率；整体打分式 judge κ=0.507 判为不可用，rubric 逐项核对版 κ=0.810 才允许作为次要维度。
+- 交付 **只读 Web 控制台**（FastAPI + React 19/Vite/TS）：Runs / Run 详情 / Trace span 树 / Run diff / 报告五条路径；Playwright + 本机 Edge 19 项 E2E，移动端与键盘可访问性回归；Docker 独立 compose 项目，与宿主机既有项目隔离。
+
+## 3. 简历条目（English）
+
+- Built an evaluation platform for LLM agents with SQLite (WAL) trace storage, span trees, and **deterministic world-state scoring** instead of LLM-as-judge as the primary metric.
+- Implemented **record/replay** over 1,945 cassettes with a stable request hash and deterministic tool IDs; 464 traces replay with zero verdict differences, enabling single-variable ablations.
+- Designed **seven rule-based failure classes** over the span tree and used them to drive three agent fixes (validation, control flow, completion), lifting pass@1 from 41.4% to 70.7% with one variable per round.
+- Calibrated the LLM judge with **Cohen's κ (0.507 → 0.810)**, self-consistency, and position-bias tests; the judge is secondary and gated by κ ≥ 0.6.
+- Shipped a read-only **FastAPI + React/TypeScript** console (runs, traces, diff, reports) with 19 Playwright E2E checks and an isolated Docker Compose project.
+
+## 4. STAR 叙事（面试 2 分钟版）
+
+- **S**：客服 Agent 在演示里能跑，但一上量就“时好时坏”；团队只有日志，没有可复现的评测，改 prompt 全靠感觉。
+- **T**：搭一套能解释失败、量化判断可信度、并支持单变量对比的评测体系，先跑出基线，再证明修复有效。
+- **A**：先定确定性主指标（世界状态）→ 用 span 树做 7 类归因 → 按占比排修复顺序（校验/控制流/完成度）→ 用 record/replay 冻结模型 → 用 κ 校准 judge，κ 不足就降级为次要信号。
+- **R**：116 条任务上 pass@1 41.4% → 70.7%；归因从 7 类齐全收敛到 4 类长尾；每条结论都能用 `--mode replay` 复现。
+
+## 5. 高频追问与答法
+
+**Q：为什么不用 LLM judge 当主指标？**
+A：judge 是概率性的。我先用 100 条分层抽样算 κ：整体打分式只有 0.507、位置翻转率 70%，等于在按位置猜；换成 rubric 后 κ=0.810 才可用。即使可用，主指标仍用世界状态，judge 只做文本质量。
+
+**Q：怎么证明提升不是模型随机性？**
+A：所有模型响应录成 cassette，key 剔除时间戳/随机 id；工具返回的退款/邮件 id 改成库内序号，否则会进入下一轮 prompt 导致 key 每次不同。464 条 trace record→replay 0 差异。
+
+**Q：归因为什么用规则不用 LLM？**
+A：同类失败必须同名，否则分布每天变。规则只用已落库字段（错误码、参数、finish_reason、gold 工具集），可复算；LLM 只做兜底标记。
+
+**Q：为什么停在 70.7%？**
+A：剩余 34 条是多订单歧义、工单路由、聚合统计、订单不存在等需要新能力模块的任务，不是再加 guard 能解决的；报告里逐条有证据。
+
+**Q：这个项目最大的工程难点？**
+A：可复现性。除了 hash 规范化，还要处理 Windows 沙箱下 SQLite 临时目录权限、并发写串行化、cassette 缺失严格报错；任何一处放松，数字就不可信。
+
+## 6. 3 分钟演示脚本
+
+1. `python -m evalharness ladder --mode replay --calibrate`（或打开控制台）
+2. Runs 列表：展示 41.4 → 51.7 → 60.3 → 70.7
+3. baseline Run 页：归因 17/13/12/11/6/5/4、judge κ 0.507 标红“不可用”
+4. Trace 页：点开一条 `delivered_shipping`，展示“退 199 违反政策（应 179）”的证据链
+5. Diff 页：baseline → final，+29.3 pp，分族 +6/+8/+5/+4/+5
+6. 报告页：指着 κ 表和“judge 仅次要维度”说明评测可信度
+
+## 7. 诚实边界（面试被追问时主动说）
+
+- 离线链路用确定性 mock 模型扮演“平庸客服”，保证可复现；接真实模型只需换 backend，评测协议不变。
+- `calibration/labels.jsonl` 是 rubric 标注器生成的代理标签，不是真人标注；κ 管线与标签来源解耦。
+- 控制台是只读展示层，不做写操作与多用户。
+
+## 8. 关键词
+
+LLM Evaluation · Agent Observability · Trace/Span · World-State Assertions · Failure Attribution · Cohen's κ · Judge Calibration · Record/Replay · Ablation · FastAPI · React · TypeScript · SQLite · Docker · Playwright

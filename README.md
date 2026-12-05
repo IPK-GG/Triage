@@ -4,6 +4,10 @@
 >
 > 项目的价值不是平台本身，而是：**用平台把一个 Agent 从 41.4% 修到 70.7%，每一轮只改一个变量，且陌生人 clone 后能复现全部数字。**
 
+> [!NOTE] 定位
+> 这是一个 **LLM Agent 评测工程**项目：评测协议、失败归因、judge 校准、可复现消融是主线；Web 控制台是证据展示层。
+> 简历条目、STAR 叙事与面试问答见 [docs/RESUME.md](docs/RESUME.md)。
+
 ```
 Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spans/scores)
                               │
@@ -111,10 +115,13 @@ agent/                # 被测对象：约 300 行 ReAct + 三个修复版本
 sandbox/              # SQLite 业务库（customers/orders/tickets/refunds/emails）+ 5 个工具 + 退款政策
 dataset/              # v1.jsonl（116 条）+ 生成器
 server/               # 只读 FastAPI 控制台 API（runs / trace / diff / report）
-web/                  # React 19 + Vite 7 + TS 控制台（5 条路由）
+web/                  # React 19 + Vite 7 + TS 控制台（5 条路由 + Playwright E2E）
 qa/                   # 契约测试、只读/安全审查、验收报告
 docs/web/             # 接口与页面契约
 docs/ui/              # UI 规范、tokens、运行截图
+docs/RESUME.md        # 简历条目、STAR 叙事、面试问答、演示脚本
+Dockerfile.console    # 控制台多阶段镜像（Node 构建 + Python 只读服务）
+docker-compose.console.yml  # 独立 compose 项目 triage-console，端口 8010
 cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
@@ -148,15 +155,49 @@ scripts/              # 复现与 CI 门禁
 
 它们做采集与展示，告诉你「这次失败了」。这里做三件它们不做的事：**轨迹级失败归因**（为什么失败）、**判断可信度校准**（这个判断本身有多可信：κ / 自一致 / 位置偏差）、**固定模型响应下的可复现消融**（改一个变量，数字可比）。
 
+## 工程验证
+
+| 层 | 命令 | 结果 |
+|---|---|---|
+| 评测平台单测 | `python -m unittest discover -s tests -t .` | 38 passed |
+| 控制台契约 / 只读 / 安全 | `python -m unittest qa.test_api -v` | 44 passed |
+| 浏览器 E2E | `cd web && npm run e2e` | 19 checks passed |
+| 复现门禁 | `python scripts/ci_check.py` | 48/116、82/116、κ 断言通过 |
+| 容器 | `docker compose -f docker-compose.console.yml up -d` | healthy，只读挂载验证通过 |
+
 ## 测试与 CI
 
 ```bash
 python -m unittest discover -s tests -t .
+python -m unittest qa.test_api -v
 python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ，CI 用
+cd web && npm run e2e        # Playwright + 本机 Edge，19 项浏览器回归
 ```
 
-## Docker（可选，非必需）
+也可以直接用 `make test` / `make qa` / `make e2e` / `make reproduce` / `make docker-up`。
+
+## Docker（两种用途，互相独立）
+
+### 1. Web 控制台（推荐，独立 compose 项目）
 
 ```bash
-docker compose up --build    # 等价于 ladder --mode replay --calibrate，产物挂到 ./reports
+docker compose -f docker-compose.console.yml up -d --build
+# 打开 http://127.0.0.1:8010
+docker compose -f docker-compose.console.yml down   # 只停这一个项目
+```
+
+> 首次使用先在仓库根目录生成评测数据（`data/eval.db` 不在 git 中）：
+> `python -m evalharness ladder --mode replay --calibrate`。
+
+- 项目名固定为 `triage-console`，容器名 `triage-console`，端口 `8010`，不占用 8000/8080/3307/6379 等已有服务；
+- `./data` 与 `./reports` 以**只读**方式挂载，容器无法写评测数据；
+- 不改动宿主机上其他 compose 项目（`deploy` / `docker` / `eom-2` / `eom-2-production`）；
+- 本机 Docker Hub 解析经过不可用镜像，compose 默认用 daocloud 镜像源；可直连时用 `.env` 覆盖（见 [.env.example](.env.example)）。
+
+### 2. 评测 CLI 镜像（可选）
+
+```bash
+docker build -t triage-eval .
+docker run --rm -v "%cd%/reports:/app/reports" triage-eval
+# 等价于 python -m evalharness ladder --mode replay --calibrate
 ```

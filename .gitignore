@@ -21,6 +21,7 @@ tests/_tmp/
 node_modules/
 .cache/
 web/dist/
+.env
 
 # cassettes are intentionally committed: they pin the model side of every run
 !cassettes/.gitkeep

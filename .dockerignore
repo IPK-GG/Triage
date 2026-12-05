@@ -8,3 +8,7 @@ data
 sandbox_tmp
 .acl-recovery
 docs
+node_modules
+.cache
+web/dist
+web/e2e

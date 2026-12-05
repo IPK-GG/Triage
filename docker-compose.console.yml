@@ -1,0 +1,40 @@
+# Isolated compose project: `triage-console`.
+# It only creates its own container/network; it never joins or stops other
+# projects already running on this Docker host.
+name: triage-console
+
+services:
+  console:
+    build:
+      context: .
+      dockerfile: Dockerfile.console
+      args:
+        # This host's Docker Hub resolution goes through broken mirrors; the
+        # daocloud paths are verified working here. Override in .env if your
+        # machine can reach Docker Hub directly.
+        NODE_IMAGE: ${TRIAGE_NODE_IMAGE:-docker.m.daocloud.io/library/node:22.23.3-alpine3.24}
+        PYTHON_IMAGE: ${TRIAGE_PYTHON_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    image: triage-console:local
+    container_name: triage-console
+    ports:
+      - "8010:8000"          # 8000/8080/3307/6379 are already used by other projects
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        read_only: true
+      - type: bind
+        source: ./reports
+        target: /app/reports
+        read_only: true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
