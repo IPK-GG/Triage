@@ -20,7 +20,7 @@
 
 一个容易踩的坑：工具返回的 `refund_id`、`email_id` 如果是 uuid4，会进入下一轮 prompt，导致每个 multi-step 轨迹的 key 都不同，cassette 永远对不上。改成库内序号（`R0001`）后，整条链路才真正可重放。
 
-本轮结果是 1,929 条 cassette、464 条 trace，record→replay 判定 0 差异。
+本轮结果是 1,945 条 cassette、464 条 trace，record→replay 判定 0 差异。
 
 ## 3. 先归因，再改；先校准，再信
 

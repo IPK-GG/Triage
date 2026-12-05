@@ -24,7 +24,7 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 | `fix-2-control` | 循环检测 + 瞬时错误重试 + 上下文压缩 | **60.3%** (70/116) | 循环 6→0，溢出 5→0 |
 | `fix-3-completion` | 退款完成度不变量 + 解析修复 | **70.7%** (82/116) | 完成度 13→0，格式 4→0 |
 
-每轮只动一个子系统：校验层 → 控制流 → 完成度/解析；模型侧由 1,929 条 cassette 锁死，`--mode replay` 下 464 条 trace 的判定 **0 差异**。
+每轮只动一个子系统：校验层 → 控制流 → 完成度/解析；模型侧由 1,945 条 cassette 锁死，`--mode replay` 下 464 条 trace 的判定 **0 差异**。
 
 ### 失败归因（确定性规则，跑在 span 树上）
 
@@ -84,7 +84,7 @@ evalharness/          # 平台
 agent/                # 被测对象：约 300 行 ReAct + 三个修复版本
 sandbox/              # SQLite 业务库（customers/orders/tickets/refunds/emails）+ 5 个工具 + 退款政策
 dataset/              # v1.jsonl（116 条）+ 生成器
-cassettes/            # 1,929 条录制的模型响应（replay 的固定模型侧）
+cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
 tests/                # 38 个单测：cassette / scorer / 归因 / κ / replay 确定性
