@@ -1,0 +1,50 @@
+# Dedicated Test/QA environment: same image as staging, isolated project,
+# port and state volume. Never shares containers/volumes with other projects.
+name: triage-console-test
+
+services:
+  console:
+    build:
+      context: .
+      dockerfile: Dockerfile.console
+      args:
+        NODE_IMAGE: ${TRIAGE_NODE_IMAGE:-docker.m.daocloud.io/library/node:22.23.3-alpine3.24}
+        PYTHON_IMAGE: ${TRIAGE_PYTHON_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    image: triage-console-test:local
+    container_name: triage-console-test
+    environment:
+      TRIAGE_STATE_DIR: /app/state
+      TRIAGE_ENABLE_PLAYGROUND: "1"
+    ports:
+      - "8011:8000"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        read_only: true
+      - type: bind
+        source: ./reports
+        target: /app/reports
+        read_only: true
+      - type: volume
+        source: triage-test-state
+        target: /app/state
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  triage-test-state:

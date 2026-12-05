@@ -7,9 +7,20 @@
 | 环境 | 用途 | 启动方式 | 数据 | 访问 |
 |---|---|---|---|---|
 | **Dev** | 日常开发、调试、自测 | `python -m uvicorn server.app:app --port 8000` + `cd web && npm run dev` | 本地 `data/eval.db`（可重建）；Playground 写 `data/playground*` | 仅本机 |
-| **Test / QA** | 提交后自动验证 | GitHub Actions：`test` / `web` / `docker` 三个 job | 仓库内 cassette + `data/eval.db`（CI 内生成） | CI runner |
+| **Test / QA** | 提交后自动验证 + 独立验收实例 | GitHub Actions：`test` / `web` / `docker`；本地实例 `docker compose -f docker-compose.test.yml up -d` | 只读挂载 `./data`、`./reports`；独立 state volume | `127.0.0.1:8011` |
 | **Staging / Pre** | 上线前验收、演示 | `docker compose -f docker-compose.console.yml up -d --build` | 只读挂载 `./data`、`./reports`；Playground 写独立 volume | `127.0.0.1:8010` |
 | **Prod** | 对外提供只读控制台 | `docker compose -f docker-compose.console.yml -f docker-compose.prod.yml up -d` | 只读挂载；Playground **关闭**；根文件系统只读 | 反向代理 + 认证 |
+
+## 1.1 当前实例（2026-12-05）
+
+| 环境 | 实例 | 端口 | 状态 |
+|---|---|---|---|
+| Dev | 本地进程（需要时启动） | 8000 | 按需 |
+| Test | `triage-console-test` / compose 项目 `triage-console-test` | 8011 | 运行中 |
+| Staging | `triage-console` / compose 项目 `triage-console` | 8010 | 运行中（healthy） |
+| Prod | compose overlay 已定义，未部署 | — | 未部署（避免与宿主机其他项目争资源） |
+
+> 三个环境使用**不同容器名、不同端口、不同 state volume**，互不影响；不会共用 `data/eval.db` 的写权限。
 
 ## 2. 门禁矩阵
 
