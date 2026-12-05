@@ -19,6 +19,7 @@ export interface Metrics {
   n_fail: number;
   n_error: number;
   pass_rate: number;
+  pass_rate_ci: [number, number];
   avg_steps: number;
   tokens_per_task: number;
   cost_per_task: number;
@@ -161,6 +162,7 @@ export interface DiffResponse {
   head: DiffSide;
   delta: {
     pass_rate_pp: number;
+    pass_rate_ci: [number, number];
     avg_steps: number;
     tokens_per_task: number;
     cost_per_task: number;

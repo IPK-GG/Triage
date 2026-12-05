@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 单轮 pass@1 的 95% Wilson 置信区间，以及 run diff 的 paired bootstrap 95% CI；报告、API 与控制台同步展示。
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

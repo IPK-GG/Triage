@@ -39,6 +39,7 @@ from evalharness import attribution
 from evalharness import dataset as dataset_module
 from evalharness.db import read_json_text
 from evalharness.report import Metrics, compute_metrics
+from evalharness.stats import paired_bootstrap, wilson_interval
 from server.playground import (
     AGENT_DESCRIPTIONS,
     AGENT_LABELS,
@@ -202,12 +203,14 @@ def _run_item(row: dict[str, Any]) -> dict[str, Any]:
 
 def _metric_payload(metrics: Metrics) -> dict[str, Any]:
     """Contract 5.3 keys, rounded like the examples in the contract."""
+    ci_low, ci_high = wilson_interval(metrics.n_pass, metrics.n_pass + metrics.n_fail)
     return {
         "n": metrics.n,
         "n_pass": metrics.n_pass,
         "n_fail": metrics.n_fail,
         "n_error": metrics.n_error,
         "pass_rate": round(metrics.pass_rate, 3),
+        "pass_rate_ci": [round(ci_low, 4), round(ci_high, 4)],
         "avg_steps": round(metrics.avg_steps, 2),
         "tokens_per_task": round(metrics.tokens_per_task),
         "cost_per_task": round(metrics.cost_per_task, 6),
@@ -681,8 +684,18 @@ def create_app(
                 head_metrics = _metric_payload(compute_metrics(store, head))
             except KeyError as exc:
                 raise HTTPException(status_code=404, detail=f"未找到 run：{exc.args[0]}") from exc
+            base_flags = _pass_map(store, base)
+            head_flags = _pass_map(store, head)
+            common = sorted(set(base_flags) & set(head_flags))
             delta = {
                 "pass_rate_pp": round((head_metrics["pass_rate"] - base_metrics["pass_rate"]) * 100, 1),
+                "pass_rate_ci": [
+                    round(value, 1)
+                    for value in paired_bootstrap(
+                        [base_flags[case_id] for case_id in common],
+                        [head_flags[case_id] for case_id in common],
+                    )
+                ],
                 "avg_steps": round(head_metrics["avg_steps"] - base_metrics["avg_steps"], 2),
                 "tokens_per_task": round(
                     head_metrics["tokens_per_task"] - base_metrics["tokens_per_task"]
@@ -728,8 +741,15 @@ def create_app(
     return app
 
 
-def _diff_side(run_id: str, run: dict[str, Any], metrics: dict[str, Any]) -> dict[str, Any]:
+def _pass_map(store: ReadStore, run_id: str) -> dict[str, int]:
     return {
+        trace["case_id"]: 1 if trace["status"] == "pass" else 0
+        for trace in store.traces_for_run(run_id)
+        if trace["status"] in {"pass", "fail"}
+    }
+
+
+def _diff_side(run_id: str, run: dict[str, Any], metrics: dict[str, Any]) -> dict[str, Any]:    return {
         "id": run_id,
         "agent_version": run["agent_version"],
         "pass_rate": metrics["pass_rate"],

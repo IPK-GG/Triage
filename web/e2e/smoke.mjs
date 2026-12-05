@@ -83,6 +83,7 @@ try {
   await page.goto(`${BASE}/runs/run_9b1a3d5d0ef04831`, { waitUntil: "networkidle" });
   await expectText(page, "baseline", "run: agent name");
   await expectText(page, "41.4%", "run: pass@1");
+  await expectText(page, "95% CI", "run: confidence interval");
   await expectText(page, "68 条失败", "run: attribution total");
   await expectText(page, "0.507", "run: judge kappa");
   await expectText(page, "simple_full", "run: family table");

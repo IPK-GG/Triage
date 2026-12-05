@@ -36,6 +36,8 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 
 每轮只动一个子系统：校验层 → 控制流 → 完成度/解析；模型侧由 1,945 条 cassette 锁死，`--mode replay` 下 464 条 trace 的判定 **0 差异**。
 
+> 统计口径：单轮 pass@1 报告 **95% Wilson CI**；run diff 报告 **paired bootstrap 95% CI**。baseline → final：**+29.3 pp（95% CI +20.7–+37.9）**，区间不跨 0。
+
 ### 失败归因（确定性规则，跑在 span 树上）
 
 | 类别 | baseline | final |
