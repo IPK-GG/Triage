@@ -204,6 +204,14 @@ docker compose -f docker-compose.console.yml up -d --build
 docker compose -f docker-compose.console.yml down   # 只停这一个项目
 ```
 
+Test/QA 环境（独立项目、独立卷、端口 8011）：
+
+```bash
+docker compose -f docker-compose.test.yml up -d --build
+# http://127.0.0.1:8011
+docker compose -f docker-compose.test.yml down
+```
+
 > 首次使用先在仓库根目录生成评测数据（`data/eval.db` 不在 git 中）：
 > `python -m evalharness ladder --mode replay --calibrate`。
 

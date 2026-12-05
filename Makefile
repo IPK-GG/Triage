@@ -1,4 +1,4 @@
-.PHONY: help test qa e2e web serve reproduce ci docker-up docker-down
+.PHONY: help test qa e2e web serve reproduce ci docker-up docker-down test-env-up test-env-down
 
 help:
 	@echo "test        run eval-harness unit tests"
@@ -10,6 +10,8 @@ help:
 	@echo "ci          replay gate used by GitHub Actions"
 	@echo "docker-up   build and start the isolated console on :8010"
 	@echo "docker-down stop only the triage-console compose project"
+	@echo "test-env-up build and start the Test/QA environment on :8011"
+	@echo "test-env-down stop only the triage-console-test compose project"
 
 test:
 	python -m unittest discover -s tests -t .
@@ -37,3 +39,9 @@ docker-up:
 
 docker-down:
 	docker compose -f docker-compose.console.yml down
+
+test-env-up:
+	docker compose -f docker-compose.test.yml up -d --build
+
+test-env-down:
+	docker compose -f docker-compose.test.yml down
