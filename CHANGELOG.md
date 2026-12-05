@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- DeepSeek full 116-case run (v4): **116/116 (100%)**, $0.279, 96.8–100% CI; the dataset is saturated for `deepseek-chat`, so the next step is harder tasks rather than more guards.
+- GHCR publish workflow: `ghcr.io/ipk-gg/triage:main` (tag builds publish `:<tag>` and `:latest`).
+- README demo GIF generated from real console screenshots (`scripts/make_demo_gif.py`).
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

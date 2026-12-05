@@ -2,34 +2,24 @@
   "date": "2026-12-05",
   "provider": "DeepSeek",
   "model_requested": "deepseek-chat",
-  "sample": {
-    "cases": 20,
-    "selection": "dataset/v1.jsonl[::6][:20] (mixed families)",
-    "note": "small stratified smoke, not the headline experiment"
+  "full_run": {
+    "agent": "fix-4-capability",
+    "cases": 116,
+    "passed": 116,
+    "rate": 1.0,
+    "wilson_95": [0.968, 1.0],
+    "cost_usd": 0.2789,
+    "input_tokens": 757384,
+    "output_tokens": 67666
   },
-  "results": {
+  "smoke_20": {
+    "selection": "dataset/v1.jsonl[::6][:20]",
     "mock_baseline": {"passed": 8, "total": 20, "rate": 0.40},
     "mock_fix3": {"passed": 14, "total": 20, "rate": 0.70},
-    "live_baseline": {
-      "passed": 16,
-      "total": 20,
-      "rate": 0.80,
-      "wilson_95": [0.584, 0.919],
-      "cost_usd": 0.0449,
-      "input_tokens": 122624,
-      "output_tokens": 10728
-    },
-    "live_fix3": {
-      "passed": 19,
-      "total": 20,
-      "rate": 0.95,
-      "wilson_95": [0.763, 0.993],
-      "cost_usd": 0.043,
-      "input_tokens": 116090,
-      "output_tokens": 10563
-    }
+    "live_baseline": {"passed": 16, "total": 20, "rate": 0.80, "cost_usd": 0.0449},
+    "live_fix3": {"passed": 19, "total": 20, "rate": 0.95, "cost_usd": 0.043}
   },
-  "failures": [
+  "failures_20": [
     {"case": "t_049", "family": "delivered_shipping", "category": "tool_arg_error",
      "detail": "refunded 219.00; policy allows 179.00 (shipping must not be refunded)"},
     {"case": "t_073", "family": "unknown_order", "category": "wrong_tool",
@@ -39,10 +29,11 @@
     {"case": "t_103", "family": "aggregate", "category": "tool_arg_error",
      "detail": "generated SQL rejected by the read-only query tool (INVALID_SQL)"}
   ],
+  "total_live_cost_usd": 0.3954,
   "notes": [
-    "The fixed scaffold (validation + control flow + completion) improves both mock and live runs.",
-    "Live baseline beats mock baseline because the scripted mock is intentionally weak; the comparison is scaffold-to-scaffold, not a model benchmark.",
+    "The fixed scaffold improves both mock and live runs (20-case: 80% -> 95%).",
+    "Full 116-case live run reached 100%, which means this dataset is saturated for deepseek-chat; the next evaluation step is harder cases, not another guard.",
     "Judge calibration (kappa) was computed on mock traces only and is not reused for live numbers.",
-    "A long-context case in the 8-case pre-run was classified as context_overflow by the mock-specific 7000-char threshold; treat that rule as model-dependent."
+    "The mock baseline is intentionally weak; live-vs-mock is a scaffold comparison, not a model benchmark."
   ]
 }
