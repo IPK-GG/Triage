@@ -92,7 +92,7 @@ npm run build
 
 ![Diff](docs/ui/screenshots/diff.png)
 
-验收：`python -m unittest qa.test_api -v`（44 条契约/只读/安全测试），报告见 [qa/REPORT.md](qa/REPORT.md)。
+验收：`python -m unittest qa.test_api -v`（44 条契约/只读/安全测试），浏览器回归 `cd web && npm run e2e`（Playwright + 本机 Edge，18 项检查），报告见 [qa/REPORT.md](qa/REPORT.md)。
 
 ## 目录
 

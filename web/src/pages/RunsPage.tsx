@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { RunSummary } from "../api/types";
 import { useApi } from "../hooks/useApi";
 import { StatusBadge } from "../components/StatusBadge";
@@ -16,6 +16,7 @@ function shortDate(value: string): string {
 
 export function RunsPage() {
   const { data, loading, error, reload } = useApi<{ runs: RunSummary[] }>("/runs");
+  const navigate = useNavigate();
 
   return (
     <div className="page">
@@ -52,7 +53,18 @@ export function RunsPage() {
             </thead>
             <tbody>
               {data.runs.map((run) => (
-                <tr key={run.id} className="clickable">
+                <tr
+                  key={run.id}
+                  className="clickable"
+                  tabIndex={0}
+                  onClick={() => navigate(`/runs/${run.id}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      navigate(`/runs/${run.id}`);
+                    }
+                  }}
+                >
                   <td>
                     <Link to={`/runs/${run.id}`} className="run-link">
                       <code>{run.id}</code>

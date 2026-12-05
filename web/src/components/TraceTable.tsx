@@ -16,17 +16,22 @@ function tokenTotal(trace: TraceItem): number {
   return trace.in_tokens + trace.out_tokens;
 }
 
-export function TraceTable({ runId }: { runId: string }) {
+export function TraceTable({ runId, families = [] }: { runId: string; families?: string[] }) {
   const [filter, setFilter] = useState<string>("all");
+  const [family, setFamily] = useState<string>("all");
   const navigate = useNavigate();
-  const query = `/runs/${runId}/traces?limit=200${filter === "all" ? "" : `&status=${filter}`}`;
-  const { data, loading, error, reload } = useApi<TraceList>(query);
+  const params = new URLSearchParams({ limit: "200" });
+  if (filter !== "all") params.set("status", filter);
+  if (family !== "all") params.set("family", family);
+  const { data, loading, error, reload } = useApi<TraceList>(
+    `/runs/${runId}/traces?${params.toString()}`,
+  );
 
   return (
     <section className="panel">
       <div className="panel-head">
         <h2>Traces</h2>
-        <div className="filters" role="group" aria-label="按状态筛选">
+        <div className="filters" role="group" aria-label="筛选">
           {FILTERS.map((item) => (
             <button
               key={item.key}
@@ -37,6 +42,19 @@ export function TraceTable({ runId }: { runId: string }) {
               {item.label}
             </button>
           ))}
+          <select
+            className="chip chip-select"
+            value={family}
+            onChange={(event) => setFamily(event.target.value)}
+            aria-label="按任务族筛选"
+          >
+            <option value="all">全部族</option>
+            {families.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

@@ -22,7 +22,7 @@
 - `status` 先做白名单校验（`pass/fail/error`），非法值 400。
 - `family` 只作为 Python 侧过滤，不进入 SQL。
 - 路径穿越：`/api/runs/{run_id}/report` 先查 DB；不存在的 run 直接 404，不会拼出 `../../README.md`。测试覆盖 6 种 payload（含 URL 编码与反斜杠）。
-- 建议（P3，防御纵深）：在 `_load_report` 增加 `run_id` 正则白名单（`^run_[0-9a-f]{16}$`），即使未来去掉 DB 校验也不会读到 `reports/` 之外。
+- 防御纵深（已实现）：`_load_report` 用 `^run_[0-9a-f]{16}$` 白名单校验 run id，即使未来去掉 DB 校验也不会读到 `reports/` 之外。
 
 ## 3. XSS（P1）
 
@@ -53,7 +53,7 @@
 
 1. **P2** `traces` 默认 `limit=100`：契约示例写 `limit=100`，但“列出全部 trace”的调用需要显式 `limit=200`。前端已显式传 200；建议在契约中注明默认值语义。
 2. **P3** `docker-compose.yml` 尚未包含 `web` 服务（当前只构建评测镜像）；控制台为本地工具，不影响验收。
-3. **P3** 前端未做 E2E 自动化（沙箱无法启动浏览器）；已用无头 Edge 截图 + `tsc --noEmit` 替代，见 `qa/REPORT.md` §4。
+3. **P3** 前端 E2E 依赖本机 Edge（`playwright-core`，不下载浏览器），未接入 GitHub CI；本地 `npm run e2e` 覆盖路由、数字、键盘与移动端溢出。
 4. **P3** 报告页无目录/锚点；报告较长时滚动成本略高。
 
 ## 7. 代码质量

@@ -167,7 +167,7 @@ export function RunPage() {
         <FamilyTable families={families} />
       </section>
 
-      <TraceTable runId={run.id} />
+      <TraceTable runId={run.id} families={families.map((item) => item.family)} />
 
       <p className="footnote">
         归因类别：{Object.keys(attribution.counts).map(categoryLabel).join("、") || "无失败"}。

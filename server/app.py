@@ -22,6 +22,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -47,6 +48,7 @@ DEFAULT_DIST_DIR = ROOT / "web" / "dist"
 
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 TRACE_STATUSES = {"pass", "fail", "error"}
+RUN_ID_RE = re.compile(r"^run_[0-9a-f]{16}$")
 
 
 # --------------------------------------------------------------------------- #
@@ -393,6 +395,9 @@ def _load_calibration(run_id: str, reports_dir: Path) -> dict[str, Any] | None:
 
 
 def _load_report(run_id: str, reports_dir: Path) -> str | None:
+    # Defense in depth: run ids are generated, never user-controlled paths.
+    if not RUN_ID_RE.fullmatch(run_id):
+        return None
     path = reports_dir / f"{run_id}.md"
     try:
         return path.read_text(encoding="utf-8")
