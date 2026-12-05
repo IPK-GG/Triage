@@ -23,6 +23,10 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
      Runner     Scorer     Judge 校准   失败归因       Report + run diff
 ```
 
+![Demo](docs/demo.gif)
+
+> 7 帧演示：评测运行 → Run 详情（归因 / κ）→ Trace 证据 → Run diff → Playground（原始版多退 20 元运费）→ 报告。由 `scripts/make_demo_gif.py` 从真实运行截图生成。
+
 ## 结果（可复现）
 
 数据集 116 条，主指标 = SQLite 世界状态 + 关键词，全部确定性。
@@ -39,16 +43,15 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 
 > 统计口径：单轮 pass@1 报告 **95% Wilson CI**；run diff 报告 **paired bootstrap 95% CI**。baseline → v4：**+53.4 pp（95% CI +44.8–+62.9）**；fix-3 → v4：**+24.1 pp（+17.2–+31.9）**，区间均不跨 0。
 
-### 真实模型 smoke（DeepSeek，20 条分层样本）
+### 真实模型（DeepSeek）
 
 | 组合 | pass@1 | 95% CI | 成本 |
 |---|---:|---|---:|
-| mock baseline | 40% | — | $0 |
-| mock fix-3 | 70% | — | $0 |
-| DeepSeek baseline | **80%** | 58.4–91.9% | $0.045 |
-| DeepSeek fix-3 | **95%** | 76.3–99.3% | $0.043 |
+| mock baseline | 41.4%（48/116） | 32.8–50.5% | $0 |
+| mock v4 | 94.8%（110/116） | 89.2–97.6% | $0 |
+| **DeepSeek v4（全量）** | **100%（116/116）** | 96.8–100% | **$0.279** |
 
-结论：adapter 换 backend 即可用；同一套 guard 在真实模型上同样有效（80%→95%）。样本只有 20 条，主实验仍以 116 条 mock 为准。细节见 [docs/LIVE_SMOKE.md](docs/LIVE_SMOKE.md)。
+20 条分层 smoke 的对照：mock baseline 40% → mock fix-3 70%；DeepSeek baseline 80% → fix-3 95%。全量 100% 说明这套 116 条任务对 `deepseek-chat` 已**饱和**，下一步应加更难的边界任务，而不是继续堆 guard。细节见 [docs/LIVE_SMOKE.md](docs/LIVE_SMOKE.md)。
 
 ### 失败归因（确定性规则，跑在 span 树上）
 
@@ -232,7 +235,8 @@ docker compose -f docker-compose.test.yml down
 - 项目名固定为 `triage-console`，容器名 `triage-console`，端口 `8010`，不占用 8000/8080/3307/6379 等已有服务；
 - `./data` 与 `./reports` 以**只读**方式挂载，容器无法写评测数据；Playground 的运行状态写入独立 volume `triage-console_triage-state`；
 - 不改动宿主机上其他 compose 项目（`deploy` / `docker` / `eom-2` / `eom-2-production`）；
-- 本机 Docker Hub 解析经过不可用镜像，compose 默认用 daocloud 镜像源；可直连时用 `.env` 覆盖（见 [.env.example](.env.example)）。
+- 本机 Docker Hub 解析经过不可用镜像，compose 默认用 daocloud 镜像源；可直连时用 `.env` 覆盖（见 [.env.example](.env.example)）；
+- 镜像已发布到 GHCR：`docker pull ghcr.io/ipk-gg/triage:main`。
 
 ### 2. 评测 CLI 镜像（可选）
 
