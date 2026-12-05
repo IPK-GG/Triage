@@ -11,6 +11,8 @@ venv/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/*.jsonl
+data/*.log
 sandbox_tmp/
 reports/tmp/
 *.log
