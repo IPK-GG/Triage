@@ -374,19 +374,19 @@ def _extract_json(text: str) -> dict[str, Any] | None:
     if text.startswith("```"):
         text = re.sub(r"^```[a-zA-Z]*\n?", "", text)
         text = re.sub(r"\n?```$", "", text).strip()
-    try:
-        obj = json.loads(text)
-        return obj if isinstance(obj, dict) else None
-    except json.JSONDecodeError:
-        pass
-    start = text.find("{")
-    end = text.rfind("}")
-    if start >= 0 and end > start:
+    decoder = json.JSONDecoder()
+    # Real providers may emit several JSON objects (parallel tool calls) or
+    # trailing prose; take the first decodable object instead of requiring the
+    # whole message to be one JSON document.
+    for index, char in enumerate(text):
+        if char != "{":
+            continue
         try:
-            obj = json.loads(text[start : end + 1])
-            return obj if isinstance(obj, dict) else None
+            obj, _end = decoder.raw_decode(text[index:])
         except json.JSONDecodeError:
-            return None
+            continue
+        if isinstance(obj, dict):
+            return obj
     return None
 
 

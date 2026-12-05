@@ -7,6 +7,8 @@
 ### Added
 
 - OpenAI-compatible provider conformance tests (local fake endpoint) and an optional live smoke script with a dry-run cost estimate; real-model keys are never required in CI.
+- Native `tool_calls` are converted into the harness ReAct JSON, and provider JSON extraction accepts parallel/multiple objects.
+- DeepSeek live smoke on 20 stratified cases: baseline 80% → fix-3 95%, total cost $0.088; results in `docs/LIVE_SMOKE.md`.
 
 ## [0.2.1] - 2026-12-05
 

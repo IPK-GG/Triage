@@ -26,7 +26,7 @@
 
 | 阶段 | 必须通过 |
 |---|---|
-| PR → main | 47 平台单测、52 契约/只读测试、`tsc`、Vite build、24 项 E2E（本地）、Docker build、replay 数字断言 |
+| PR → main | 48 平台单测、52 契约/只读测试、`tsc`、Vite build、24 项 E2E（本地）、Docker build、replay 数字断言 |
 | Staging 部署 | 镜像构建成功、`/api/health` 200、`ci_check.py` 41.4/70.7/κ 断言、容器 E2E |
 | Prod 晋级 | 使用 Staging 验证过的**同一镜像 digest**；Playground 关闭；只读挂载与健康检查通过 |
 

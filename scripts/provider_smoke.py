@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from evalharness.dataset import load  # noqa: E402
+from evalharness.dataset import Dataset, load  # noqa: E402
 from evalharness.llm import PRICING, price_for  # noqa: E402
 from evalharness.runner import run  # noqa: E402
 
@@ -33,13 +33,18 @@ def estimate(model: str, cases: int) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="deepseek-chat")
+    parser.add_argument("--agent", default="baseline")
     parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--stride", type=int, default=1, help="sample every Nth case to span families")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--mode", default="auto", choices=["record", "replay", "auto"])
     args = parser.parse_args()
 
     dataset = load("dataset/v1.jsonl")
-    cases = min(args.limit, len(dataset.cases))
+    selected = dataset.cases[:: max(1, args.stride)][: args.limit]
+    subset = Dataset(path=dataset.path, cases=selected, sha=dataset.sha)
+    cases = len(selected)
     cost = estimate(args.model, cases)
     print(f"model       {args.model}")
     print(f"cases       {cases}")
@@ -58,9 +63,9 @@ def main() -> int:
 
     print("running live cases; this will consume tokens and incur cost")
     summary = run(
-        dataset,
-        agent_name="baseline",
-        mode="record",
+        subset,
+        agent_name=args.agent,
+        mode=args.mode,
         concurrency=args.concurrency,
         db_path="data/live.db",
         cassette_dir="data/live_cassettes",

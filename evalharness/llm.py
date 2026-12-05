@@ -84,7 +84,7 @@ class OpenAIBackend:
             "max_tokens": request.get("max_tokens"),
         }
         if request.get("tools"):
-            payload["tools"] = request["tools"]
+            payload["tools"] = _openai_tools(request["tools"])
         if request.get("seed") is not None:
             payload["seed"] = request["seed"]
         resp = httpx.post(
@@ -98,13 +98,55 @@ class OpenAIBackend:
         choice = data["choices"][0]
         usage = data.get("usage") or {}
         return {
-            "text": choice["message"].get("content") or "",
+            "text": _openai_text(choice),
             "finish_reason": choice.get("finish_reason", "stop"),
             "in_tokens": int(usage.get("prompt_tokens", 0)),
             "out_tokens": int(usage.get("completion_tokens", 0)),
             "usage_source": "provider",
             "raw": data,
         }
+
+
+def _openai_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Accept both the harness spec and the OpenAI function-tool envelope."""
+    wrapped: list[dict[str, Any]] = []
+    for spec in tools:
+        if spec.get("type") == "function" and "function" in spec:
+            wrapped.append(spec)
+            continue
+        wrapped.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": spec.get("name", ""),
+                    "description": spec.get("description", ""),
+                    "parameters": spec.get("parameters") or {"type": "object", "properties": {}},
+                },
+            }
+        )
+    return wrapped
+
+
+def _openai_text(choice: dict[str, Any]) -> str:
+    """Prefer native tool_calls; convert the first call into our ReAct JSON."""
+    message = choice.get("message") or {}
+    calls = message.get("tool_calls") or []
+    if calls:
+        call = calls[0]
+        function = call.get("function") or {}
+        try:
+            arguments = json.loads(function.get("arguments") or "{}")
+        except json.JSONDecodeError:
+            arguments = {}
+        return json.dumps(
+            {
+                "thought": message.get("content") or "",
+                "action": function.get("name", ""),
+                "args": arguments,
+            },
+            ensure_ascii=False,
+        )
+    return message.get("content") or ""
 
 
 def price_for(model: str, in_tokens: int, out_tokens: int) -> float:

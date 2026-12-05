@@ -28,6 +28,36 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw)
             return
+        if body.get("model") == "tool-model":
+            payload = {
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                {
+                                    "id": "call_1",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "get_order",
+                                        "arguments": '{"order_id": "O3001"}',
+                                    },
+                                }
+                            ],
+                        },
+                        "finish_reason": "tool_calls",
+                    }
+                ],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 9},
+            }
+            raw = json.dumps(payload).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
         payload = {
             "choices": [
                 {
@@ -94,8 +124,23 @@ class OpenAICompatibleBackendTest(unittest.TestCase):
         self.assertEqual(request["body"]["model"], "test-model")
         self.assertEqual(request["body"]["temperature"], 0.2)
         self.assertEqual(request["body"]["max_tokens"], 50)
-        self.assertEqual(request["body"]["tools"], tools)
+        self.assertEqual(request["body"]["tools"][0]["type"], "function")
+        self.assertEqual(
+            request["body"]["tools"][0]["function"]["name"], "search_customer"
+        )
         self.assertEqual(request["headers"].get("Authorization"), "Bearer test-key")
+
+    def test_native_tool_calls_are_converted(self) -> None:
+        client = LLMClient(
+            backend=OpenAIBackend(base_url=self.base_url, api_key="test-key"),
+            cassettes=self.cassettes,
+            model="tool-model",
+        )
+        response = client.chat([{"role": "user", "content": "where is O3001"}])
+        payload = json.loads(response.text)
+        self.assertEqual(payload["action"], "get_order")
+        self.assertEqual(payload["args"], {"order_id": "O3001"})
+        self.assertEqual(response.finish_reason, "tool_calls")
 
     def test_upstream_error_is_raised(self) -> None:
         _Handler.fail_models.add("boom-model")

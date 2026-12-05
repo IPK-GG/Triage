@@ -29,7 +29,7 @@
 ## 3. 本地门禁（提交前）
 
 ```bash
-python -m unittest discover -s tests -t .     # 47
+python -m unittest discover -s tests -t .     # 48
 python scripts/ensure_fixture.py               # 固定评测库（首次）
 python -m unittest qa.test_api -v              # 50
 cd web && npm run build && npm run e2e        # build + 24 E2E
