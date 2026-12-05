@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- OpenAI-compatible provider conformance tests (local fake endpoint) and an optional live smoke script with a dry-run cost estimate; real-model keys are never required in CI.
+
 ## [0.2.1] - 2026-12-05
 
 ### Added
