@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-05",
+  "provider": "DeepSeek",
+  "model_requested": "deepseek-chat",
+  "sample": {
+    "cases": 20,
+    "selection": "dataset/v1.jsonl[::6][:20] (mixed families)",
+    "note": "small stratified smoke, not the headline experiment"
+  },
+  "results": {
+    "mock_baseline": {"passed": 8, "total": 20, "rate": 0.40},
+    "mock_fix3": {"passed": 14, "total": 20, "rate": 0.70},
+    "live_baseline": {
+      "passed": 16,
+      "total": 20,
+      "rate": 0.80,
+      "wilson_95": [0.584, 0.919],
+      "cost_usd": 0.0449,
+      "input_tokens": 122624,
+      "output_tokens": 10728
+    },
+    "live_fix3": {
+      "passed": 19,
+      "total": 20,
+      "rate": 0.95,
+      "wilson_95": [0.763, 0.993],
+      "cost_usd": 0.043,
+      "input_tokens": 116090,
+      "output_tokens": 10563
+    }
+  },
+  "failures": [
+    {"case": "t_049", "family": "delivered_shipping", "category": "tool_arg_error",
+     "detail": "refunded 219.00; policy allows 179.00 (shipping must not be refunded)"},
+    {"case": "t_073", "family": "unknown_order", "category": "wrong_tool",
+     "detail": "used query_sql/search_customer instead of get_order; no customer email"},
+    {"case": "t_097", "family": "no_notify", "category": "tool_arg_error",
+     "detail": "refunded 269.00; policy allows 259.00"},
+    {"case": "t_103", "family": "aggregate", "category": "tool_arg_error",
+     "detail": "generated SQL rejected by the read-only query tool (INVALID_SQL)"}
+  ],
+  "notes": [
+    "The fixed scaffold (validation + control flow + completion) improves both mock and live runs.",
+    "Live baseline beats mock baseline because the scripted mock is intentionally weak; the comparison is scaffold-to-scaffold, not a model benchmark.",
+    "Judge calibration (kappa) was computed on mock traces only and is not reused for live numbers.",
+    "A long-context case in the 8-case pre-run was classified as context_overflow by the mock-specific 7000-char threshold; treat that rule as model-dependent."
+  ]
+}

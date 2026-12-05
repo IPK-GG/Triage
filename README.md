@@ -38,6 +38,17 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 
 > 统计口径：单轮 pass@1 报告 **95% Wilson CI**；run diff 报告 **paired bootstrap 95% CI**。baseline → final：**+29.3 pp（95% CI +20.7–+37.9）**，区间不跨 0。
 
+### 真实模型 smoke（DeepSeek，20 条分层样本）
+
+| 组合 | pass@1 | 95% CI | 成本 |
+|---|---:|---|---:|
+| mock baseline | 40% | — | $0 |
+| mock fix-3 | 70% | — | $0 |
+| DeepSeek baseline | **80%** | 58.4–91.9% | $0.045 |
+| DeepSeek fix-3 | **95%** | 76.3–99.3% | $0.043 |
+
+结论：adapter 换 backend 即可用；同一套 guard 在真实模型上同样有效（80%→95%）。样本只有 20 条，主实验仍以 116 条 mock 为准。细节见 [docs/LIVE_SMOKE.md](docs/LIVE_SMOKE.md)。
+
 ### 失败归因（确定性规则，跑在 span 树上）
 
 | 类别 | baseline | final |
@@ -135,7 +146,7 @@ docker-compose.console.yml  # 独立 compose 项目 triage-console，端口 8010
 cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
-tests/                # 47 个单测：cassette / scorer / 归因 / κ / 统计 / provider 协议 / replay
+tests/                # 48 个单测：cassette / scorer / 归因 / κ / 统计 / provider 协议 / replay
 scripts/              # 复现与 CI 门禁
 ```
 
@@ -169,7 +180,7 @@ scripts/              # 复现与 CI 门禁
 
 | 层 | 命令 | 结果 |
 |---|---|---|
-| 评测平台单测 | `python -m unittest discover -s tests -t .` | 47 passed |
+| 评测平台单测 | `python -m unittest discover -s tests -t .` | 48 passed |
 | 控制台契约 / 只读 / 安全 | `python -m unittest qa.test_api -v` | 50 passed |
 | 浏览器 E2E | `cd web && npm run e2e` | 24 checks passed |
 | 复现门禁 | `python scripts/ci_check.py` | 48/116、82/116、κ 断言通过 |
