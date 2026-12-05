@@ -1,0 +1,6 @@
+services:
+  eval:
+    build: .
+    volumes:
+      - ./reports:/app/reports
+      - ./data:/app/data

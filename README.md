@@ -121,3 +121,9 @@ tests/                # 38 个单测：cassette / scorer / 归因 / κ / replay 
 python -m unittest discover -s tests -t .
 python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ，CI 用
 ```
+
+## Docker（可选，非必需）
+
+```bash
+docker compose up --build    # 等价于 ladder --mode replay --calibrate，产物挂到 ./reports
+```
