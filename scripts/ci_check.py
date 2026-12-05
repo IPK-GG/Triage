@@ -41,7 +41,13 @@ def main() -> int:
             ids[agent] = summary.run_id
             print(f"OK {agent}: {summary.n_pass}/{summary.n_total}")
 
-        result = calibrate(store=store, dataset=dataset, run_id=ids["baseline"], n=100)
+        result = calibrate(
+            store=store,
+            dataset=dataset,
+            run_id=ids["baseline"],
+            n=100,
+            labels_out="data/ci_labels.jsonl",
+        )
         v1 = result["versions"]["v1"]
         v2 = result["versions"]["v2"]
         assert v1["kappa"] < 0.6, v1
