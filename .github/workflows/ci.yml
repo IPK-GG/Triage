@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -35,6 +38,8 @@ jobs:
         run: cd web && npm install --ignore-scripts
       - name: Build frontend
         run: cd web && npm run build
+      - name: Restore evaluation fixture
+        run: python scripts/ensure_fixture.py
       - name: Contract + read-only tests
         run: python -m unittest qa.test_api -v
 
