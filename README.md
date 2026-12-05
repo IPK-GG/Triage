@@ -1,5 +1,11 @@
 # eval-harness
 
+[![CI](https://github.com/IPK-GG/Triage/actions/workflows/ci.yml/badge.svg)](https://github.com/IPK-GG/Triage/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IPK-GG/Triage)](https://github.com/IPK-GG/Triage/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+仓库：<https://github.com/IPK-GG/Triage>
+
 > 给一个**故意不健壮**的客服 ReAct Agent 搭一套能解释失败、量化判断可信度、并在固定模型响应下做可复现消融的评测平台。
 >
 > 项目的价值不是平台本身，而是：**用平台把一个 Agent 从 41.4% 修到 70.7%，每一轮只改一个变量，且陌生人 clone 后能复现全部数字。**
