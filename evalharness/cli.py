@@ -13,7 +13,13 @@ from evalharness.dataset import load as load_dataset
 from evalharness.db import Store
 from evalharness.runner import run as run_dataset
 
-AGENTS = ["baseline", "fix-1-validation", "fix-2-control", "fix-3-completion"]
+AGENTS = [
+    "baseline",
+    "fix-1-validation",
+    "fix-2-control",
+    "fix-3-completion",
+    "fix-4-capability",
+]
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -23,6 +23,17 @@ VARIANTS: dict[str, AgentConfig] = {
         completion_check=True,
         parse_repair=True,
     ),
+    "fix-4-capability": AgentConfig(
+        name="react-fix4-capability",
+        validate_tools=True,
+        loop_guard=True,
+        retry_transient=True,
+        compact_context=True,
+        completion_check=True,
+        parse_repair=True,
+        plan_first=True,
+        explain_refusals=True,
+    ),
 }
 
 

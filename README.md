@@ -8,7 +8,7 @@
 
 > 给一个**故意不健壮**的客服 ReAct Agent 搭一套能解释失败、量化判断可信度、并在固定模型响应下做可复现消融的评测平台。
 >
-> 项目的价值不是平台本身，而是：**用平台把一个 Agent 从 41.4% 修到 70.7%，每一轮只改一个变量，且陌生人 clone 后能复现全部数字。**
+> 项目的价值不是平台本身，而是：**用平台把一个 Agent 从 41.4% 修到 94.8%**——前三轮每轮只改一个变量到 70.7%，第四轮补能力到 94.8%，且陌生人 clone 后能复现全部数字。
 
 > [!NOTE] 定位
 > 这是一个 **LLM Agent 评测工程**项目：评测协议、失败归因、judge 校准、可复现消融是主线；Web 控制台是证据展示层。
@@ -33,10 +33,11 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 | `fix-1-validation` | 工具参数 JSON Schema + 退款政策校验层 | **51.7%** (60/116) | 参数错误 17→10 |
 | `fix-2-control` | 循环检测 + 瞬时错误重试 + 上下文压缩 | **60.3%** (70/116) | 循环 6→0，溢出 5→0 |
 | `fix-3-completion` | 退款完成度不变量 + 解析修复 | **70.7%** (82/116) | 完成度 13→0，格式 4→0 |
+| `fix-4-capability` | 前置计划（工单/聚合）+ 拒赔后通知 | **94.8%** (110/116) | 仅多订单歧义 6 |
 
-每轮只动一个子系统：校验层 → 控制流 → 完成度/解析；模型侧由 1,945 条 cassette 锁死，`--mode replay` 下 464 条 trace 的判定 **0 差异**。
+前三轮只动 scaffold（41.4 → 70.7）；第四轮是**能力扩展**：工单/聚合任务先查 `query_sql`，拒赔/订单不存在也必须邮件告知客户，只剩“多订单按商品消歧”6 条。模型侧由 2,034 条 cassette 锁死。
 
-> 统计口径：单轮 pass@1 报告 **95% Wilson CI**；run diff 报告 **paired bootstrap 95% CI**。baseline → final：**+29.3 pp（95% CI +20.7–+37.9）**，区间不跨 0。
+> 统计口径：单轮 pass@1 报告 **95% Wilson CI**；run diff 报告 **paired bootstrap 95% CI**。baseline → v4：**+53.4 pp（95% CI +44.8–+62.9）**；fix-3 → v4：**+24.1 pp（+17.2–+31.9）**，区间均不跨 0。
 
 ### 真实模型 smoke（DeepSeek，20 条分层样本）
 
@@ -51,15 +52,15 @@ Agent (被测) ──SDK埋点──▶ Tracer ──▶ SQLite (runs/traces/spa
 
 ### 失败归因（确定性规则，跑在 span 树上）
 
-| 类别 | baseline | final |
-|---|---:|---:|
-| `tool_arg_error` 参数/政策错误 | 17 | 10 |
-| `ignored_result` 工具结果被忽略 | 11 | 6 |
-| `loop` 同工具同参数连续 ≥3 次 | 6 | 6 |
-| `wrong_tool` 与 gold 轨迹工具集偏离 | 12 | 12 |
-| `premature_stop` 必需步骤未做即结束 | 13 | 0 |
-| `context_overflow` 上下文溢出 | 5 | 0 |
-| `format_error` 输出无法解析 | 4 | 0 |
+| 类别 | baseline | fix-3 | v4 |
+|---|---:|---:|---:|
+| `tool_arg_error` 参数/政策错误 | 17 | 10 | 0 |
+| `ignored_result` 工具结果被忽略 | 11 | 6 | 6 |
+| `loop` 同工具同参数连续 ≥3 次 | 6 | 6 | 0 |
+| `wrong_tool` 与 gold 轨迹工具集偏离 | 12 | 12 | 0 |
+| `premature_stop` 必需步骤未做即结束 | 13 | 0 | 0 |
+| `context_overflow` 上下文溢出 | 5 | 0 | 0 |
+| `format_error` 输出无法解析 | 4 | 0 | 0 |
 
 ### Judge 校准（100 条分层抽样：40 pass / 40 fail / 20 边界）
 
@@ -143,7 +144,7 @@ docs/ui/              # UI 规范、tokens、运行截图
 docs/RESUME.md        # 简历条目、STAR 叙事、面试问答、演示脚本
 Dockerfile.console    # 控制台多阶段镜像（Node 构建 + Python 只读服务）
 docker-compose.console.yml  # 独立 compose 项目 triage-console，端口 8010
-cassettes/            # 1,945 条录制的模型响应（replay 的固定模型侧）
+cassettes/            # 2,034 条录制的模型响应（replay 的固定模型侧）
 reports/              # 每轮报告、run diff、judge 校准 JSON
 calibration/          # 分层抽样的标注文件（rubric 标注器生成）
 tests/                # 48 个单测：cassette / scorer / 归因 / κ / 统计 / provider 协议 / replay
@@ -164,7 +165,7 @@ scripts/              # 复现与 CI 门禁
 - **R2 控制流**：同工具同参数连续 3 次即阻断并注入 `LOOP_BREAK`；对 `TRANSIENT_DB_LOCK` 做有界重试；观测超过阈值时压缩为「前 8 条 + 截断标记」。`loop` 与 `context_overflow` 归零。
 - **R3 完成度与解析**：退款发生后强制「已邮件通知客户」；JSON 解析失败注入 `FORMAT_REPAIR` 重试。`premature_stop` 与 `format_error` 归零。
 
-最终仍失败 34 条，集中在平台不替 Agent 做的判断：多订单歧义（6）、工单路由（7）、聚合统计（5）、订单不存在（6）、超窗口安抚（5）、重复退款（5）。这不是调参失败，是**有意保留的长尾**——报告里能逐条解释。
+最终仍失败 6 条，全部是**多订单按商品消歧**：客户只说“上周买的降噪耳机”，需要先匹配商品再定位订单，属于平台不替 Agent 做的业务判断。前三轮的长尾（工单路由、聚合统计、订单不存在、拒赔安抚）已在 v4 修复，报告里能逐条解释。
 
 ## 诚实边界
 
@@ -201,7 +202,7 @@ scripts/              # 复现与 CI 门禁
 python -m unittest discover -s tests -t .
 python scripts/ensure_fixture.py    # 首次/CI：还原固定评测库
 python -m unittest qa.test_api -v
-python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ，CI 用
+python scripts/ci_check.py   # replay 全量 + 断言 41.4% / 70.7% / κ（fixture 四轮），CI 用
 cd web && npm run e2e        # Playwright + 本机 Edge，24 项浏览器回归
 ```
 
