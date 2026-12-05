@@ -16,7 +16,7 @@
 
 - 设计并实现 LLM Agent 评测平台：SQLite（WAL）存储 runs/traces/spans/scores，span 树还原 ReAct 轨迹；主指标由**业务库世界状态**（退款单号/金额、邮件、订单状态）确定性判定，避免 LLM 打分漂移。
 - 实现 **record/replay**：按 `sha256(model|messages|tools|temperature|seed|max_tokens)` 录制模型响应（1,945 条 cassette），把工具返回的随机 ID 改为库内序号，使多步轨迹可稳定回放；464 条 trace 的 record→replay 判定 0 差异。
-- 设计 **7 类失败归因** 规则（参数/政策、循环、上下文溢出、提前结束、工具选错、忽略结果、格式错误），按固定优先级跑在 span 树上；据此定位并修复校验层、控制流、完成度三类问题，pass@1 41.4% → 51.7% → 60.3% → 70.7%，每轮只改一个变量。
+- 设计 **7 类失败归因** 规则（参数/政策、循环、上下文溢出、提前结束、工具选错、忽略结果、格式错误），按固定优先级跑在 span 树上；据此定位并修复校验层、控制流、完成度三类问题，pass@1 41.4% → 51.7% → 60.3% → 70.7%，每轮只改一个变量；整体提升 **+29.3 pp（paired bootstrap 95% CI +20.7–+37.9）**。
 - 建立 **judge 校准**：100 条分层抽样（40/40/20），计算 Cohen's κ、T=0.7 三次采样自一致率、A/B 位置翻转率；整体打分式 judge κ=0.507 判为不可用，rubric 逐项核对版 κ=0.810 才允许作为次要维度。
 - 交付 **只读 Web 控制台 + 交互式 Playground**（FastAPI + React 19/Vite/TS）：Runs / Run 详情 / Trace span 树 / Run diff / 报告，以及可切换原始版与修复版、直接对话并实时查看工具调用与世界状态变化的 Agent 演示页；Playwright + 本机 Edge 24 项 E2E。
 
@@ -41,7 +41,7 @@
 A：judge 是概率性的。我先用 100 条分层抽样算 κ：整体打分式只有 0.507、位置翻转率 70%，等于在按位置猜；换成 rubric 后 κ=0.810 才可用。即使可用，主指标仍用世界状态，judge 只做文本质量。
 
 **Q：怎么证明提升不是模型随机性？**
-A：所有模型响应录成 cassette，key 剔除时间戳/随机 id；工具返回的退款/邮件 id 改成库内序号，否则会进入下一轮 prompt 导致 key 每次不同。464 条 trace record→replay 0 差异。
+A：所有模型响应录成 cassette，key 剔除时间戳/随机 id；工具返回的退款/邮件 id 改成库内序号，否则会进入下一轮 prompt 导致 key 每次不同。464 条 trace record→replay 0 差异。统计上，baseline→final 的 +29.3 pp 用 paired bootstrap 得到 95% CI **+20.7–+37.9**，区间不跨 0。
 
 **Q：归因为什么用规则不用 LLM？**
 A：同类失败必须同名，否则分布每天变。规则只用已落库字段（错误码、参数、finish_reason、gold 工具集），可复算；LLM 只做兜底标记。

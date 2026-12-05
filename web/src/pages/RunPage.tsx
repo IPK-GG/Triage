@@ -122,7 +122,7 @@ export function RunPage() {
         <MetricCard
           label="pass@1"
           value={pct(metrics.pass_rate)}
-          hint={`${metrics.n_pass}/${metrics.n} 通过`}
+          hint={`${metrics.n_pass}/${metrics.n} · 95% CI ${pct(metrics.pass_rate_ci[0])}–${pct(metrics.pass_rate_ci[1])}`}
           tone={metrics.pass_rate >= 0.7 ? "pass" : metrics.pass_rate < 0.5 ? "fail" : "warn"}
         />
         <MetricCard label="平均步数" value={metrics.avg_steps.toFixed(2)} hint="LLM 调用次数" />

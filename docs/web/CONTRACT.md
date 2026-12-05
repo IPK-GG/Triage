@@ -88,6 +88,7 @@ Base：`/api`。所有时间为 ISO8601 字符串。金额单位 USD，token 为
   "run": { "…同 5.2 的单条…" },
   "metrics": {
     "n":116,"n_pass":48,"n_fail":68,"n_error":0,"pass_rate":0.414,
+    "pass_rate_ci":[0.329,0.504],
     "avg_steps":4.48,"tokens_per_task":3715,"cost_per_task":0.001121,
     "total_cost":0.130035,"p50_latency_ms":85,"p95_latency_ms":120,
     "tool_error_rate":0.057
@@ -160,7 +161,7 @@ Base：`/api`。所有时间为 ISO8601 字符串。金额单位 USD，token 为
           "avg_steps":4.48,"tokens_per_task":3715,"cost_per_task":0.001121,
           "p95_latency_ms":120,"tool_error_rate":0.057},
   "head":{"…同结构…"},
-  "delta":{"pass_rate_pp":10.3,"avg_steps":0.06,"tokens_per_task":74,
+  "delta":{"pass_rate_pp":10.3,"pass_rate_ci":[2.6,18.1],"avg_steps":0.06,"tokens_per_task":74,
            "cost_per_task":0.000022,"p95_latency_ms":88,"tool_error_rate_pp":0.2},
   "families":[{"family":"delivered_shipping","base_pass":0,"base_n":6,
                "head_pass":6,"head_n":6,"delta":6}],

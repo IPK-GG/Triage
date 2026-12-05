@@ -14,6 +14,7 @@ from typing import Any
 from evalharness.attribution import CATEGORIES, summarize_run
 from evalharness.dataset import Dataset
 from evalharness.db import Store
+from evalharness.stats import paired_bootstrap, wilson_interval
 from evalharness.util import pct, percentile
 
 BAR = "█"
@@ -131,7 +132,12 @@ def render_report(
     lines.append("")
     lines.append("| 指标 | 值 |")
     lines.append("|---|---|")
-    lines.append(f"| pass@1 | **{pct(metrics.n_pass, metrics.n_pass + metrics.n_fail)}** ({metrics.n_pass}/{metrics.n_pass + metrics.n_fail}) |")
+    ci_low, ci_high = wilson_interval(metrics.n_pass, metrics.n_pass + metrics.n_fail)
+    lines.append(
+        f"| pass@1 | **{pct(metrics.n_pass, metrics.n_pass + metrics.n_fail)}** "
+        f"({metrics.n_pass}/{metrics.n_pass + metrics.n_fail}) · 95% CI "
+        f"[{ci_low * 100:.1f}%, {ci_high * 100:.1f}%] |"
+    )
     lines.append(f"| 执行异常 | {metrics.n_error} |")
     lines.append(f"| 平均步数 | {metrics.avg_steps:.2f} |")
     lines.append(f"| 每任务 token | {metrics.tokens_per_task:,.0f} |")
@@ -260,6 +266,13 @@ def render_diff(
         per_family[family] = (b, bn, h, hn)
 
     delta = (head.pass_rate - base.pass_rate) * 100
+    base_flags = _pass_flags(store, base_run)
+    head_flags = _pass_flags(store, head_run)
+    common = sorted(set(base_flags) & set(head_flags))
+    ci_low, ci_high = paired_bootstrap(
+        [base_flags[case_id] for case_id in common],
+        [head_flags[case_id] for case_id in common],
+    )
     lines = [
         f"# Run diff · `{base.agent_version}` → `{head.agent_version}`",
         "",
@@ -270,7 +283,8 @@ def render_diff(
         "",
         "| 指标 | base | head | Δ |",
         "|---|---:|---:|---:|",
-        f"| pass@1 | {base.pass_rate:.1%} | {head.pass_rate:.1%} | {delta:+.1f} pp |",
+        f"| pass@1 | {base.pass_rate:.1%} | {head.pass_rate:.1%} | {delta:+.1f} pp "
+        f"(95% CI {ci_low:+.1f}–{ci_high:+.1f} pp) |",
         f"| 平均步数 | {base.avg_steps:.2f} | {head.avg_steps:.2f} | {head.avg_steps - base.avg_steps:+.2f} |",
         f"| 每任务 token | {base.tokens_per_task:,.0f} | {head.tokens_per_task:,.0f} | {head.tokens_per_task - base.tokens_per_task:+,.0f} |",
         f"| 每任务成本 | ${base.cost_per_task:.6f} | ${head.cost_per_task:.6f} | ${head.cost_per_task - base.cost_per_task:+.6f} |",
@@ -295,6 +309,14 @@ def render_diff(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return path
+
+
+def _pass_flags(store: Store, run_id: str) -> dict[str, int]:
+    return {
+        trace["case_id"]: 1 if trace["status"] == "pass" else 0
+        for trace in store.traces_for_run(run_id)
+        if trace["status"] in {"pass", "fail"}
+    }
 
 
 def print_summary(store: Store, dataset: Dataset, run_id: str) -> None:

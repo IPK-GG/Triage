@@ -124,6 +124,10 @@ export function DiffPage() {
               </div>
               <div className={`metric-hint ${deltaTone(diff.data.delta.pass_rate_pp)}`}>
                 {signed(diff.data.delta.pass_rate_pp, 1, " pp")}
+                {" · 95% CI "}
+                {signed(diff.data.delta.pass_rate_ci[0], 1)}
+                {"–"}
+                {signed(diff.data.delta.pass_rate_ci[1], 1)}
               </div>
             </div>
             <div className="metric">

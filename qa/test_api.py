@@ -498,6 +498,16 @@ class ContractRunDetailTests(ApiTestCase):
     def test_unknown_run_404(self) -> None:
         self.get_json("/api/runs/run_does_not_exist_00000000", expected=404)
 
+    def test_pass_rate_confidence_interval(self) -> None:
+        metrics = self.detail()["metrics"]
+        interval = metrics.get("pass_rate_ci")
+        self.assertIsInstance(interval, list, interval)
+        self.assertEqual(len(interval), 2, interval)
+        low, high = interval
+        self.assertLess(low, metrics["pass_rate"], interval)
+        self.assertGreater(high, metrics["pass_rate"], interval)
+        self.assertLessEqual(low, high)
+
 
 # --------------------------------------------------------------------------- #
 # A4-A7: traces list
@@ -883,6 +893,15 @@ class ContractDiffTests(ApiTestCase):
     def test_reverse_diff(self) -> None:
         delta = self.diff(base=FINAL, head=BASELINE)["delta"]
         self.assert_close(delta["pass_rate_pp"], (0.4138 - 0.7069) * 100, 0.2, "reverse pass_rate_pp")
+
+    def test_delta_confidence_interval(self) -> None:
+        delta = self.diff()["delta"]
+        interval = delta.get("pass_rate_ci")
+        self.assertIsInstance(interval, list, interval)
+        self.assertEqual(len(interval), 2, interval)
+        low, high = interval
+        self.assertLess(low, delta["pass_rate_pp"], interval)
+        self.assertGreater(high, delta["pass_rate_pp"], interval)
 
     def test_missing_param_422(self) -> None:
         response = self.get("/api/diff?base=" + BASELINE)
